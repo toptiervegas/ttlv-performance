@@ -150,7 +150,7 @@ export function renderProfile(p, opts = {}) {
     ${c.email ? `<p><a href="mailto:${esc(c.email)}?subject=${encodeURIComponent(name + ', class of ' + p.grad)}">${esc(c.email)}</a></p>` : ''}${c.phone ? `<p><a href="tel:${esc(String(c.phone).replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a></p>` : ''}
     ${x || ig ? `<p class="note" style="margin-top:10px">Player: ${[x && `<a href="https://x.com/${esc(x)}" target="_blank" rel="noopener">X @${esc(x)}</a>`, ig && `<a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">Instagram @${esc(ig)}</a>`].filter(Boolean).join(' · ')}</p>` : ''}
     ${c.email ? `<a class="btn" href="mailto:${esc(c.email)}?subject=${encodeURIComponent(name + ', class of ' + p.grad)}">Email about ${esc(name.split(' ')[0])}</a>` : ''}</div></div></section>
-  </main><footer><b>Expect greatness.</b><a href="${esc(origin)}/recruits">All TTLV recruits</a>${p.updated ? `<span>Updated ${esc(monYr(String(p.updated).slice(0, 10)))}</span>` : ''}</footer>`;
+  </main><footer><b>Expect greatness.</b><a href="${esc(origin)}/recruits">All Top Tier Las Vegas recruits</a>${p.updated ? `<span>Updated ${esc(monYr(String(p.updated).slice(0, 10)))}</span>` : ''}</footer>`;
   return shell({ title: `${name}, Class of ${p.grad}${posLine(d) ? ' ' + posLine(d) : ''} | Top Tier Las Vegas`, desc: profileDesc(p), image: photo || origin + '/icon-512.png', url, body, preview: opts.preview, index: opts.index });
 }
 
@@ -161,15 +161,15 @@ export function renderRoster(list, opts = {}) {
     return `<a class="rc" href="${esc(origin)}/p/${esc(p.slug)}" data-grad="${esc(p.grad)}"><div class="ph">${safeUrl(d.photo) ? `<img src="${esc(safeUrl(d.photo))}" alt="" loading="lazy">` : `<div class="ini">${initials(d.name)}</div>`}</div>
     <div class="b"><h3>${esc(d.name)}</h3><small>${esc([`Class of ${p.grad}`, posLine(d)].filter(Boolean).join(' · '))}</small>${d.school ? `<small>${esc(d.school)}</small>` : ''}
     ${d.commit ? `<div class="cm">Committed to ${esc(d.commit)}</div>` : ''}<div class="tops">${tops.map((r) => `<span class="chip">${esc(shortL(r.m.l))} ${esc(fmtVal(r.k, r.s.p))}</span>`).join('')}</div></div></a>`; };
-  const body = `${topBar(origin)}<main><h1 style="font-size:44px;text-transform:uppercase">TTLV recruits</h1>
+  const body = `${topBar(origin)}<main><h1 style="font-size:44px;text-transform:uppercase">Top Tier Las Vegas recruits</h1>
   <p class="note" style="margin:4px 0 14px">High school players in the Top Tier Las Vegas program. Every number is tested by TTLV staff. College coaches: reach Patrick Flowers at <a href="mailto:${CONTACT.email}">${CONTACT.email}</a>.</p>
   ${classes.length > 1 ? `<div class="filters"><button class="on" data-c="all">All classes</button>${classes.map((c) => `<button data-c="${esc(c)}">Class of ${esc(c)}</button>`).join('')}</div>` : ''}
   ${list.length ? `<div class="roster">${list.map(card).join('')}</div>` : '<div class="card">Profiles are coming soon.</div>'}</main>
   <footer><b>Expect greatness.</b><a href="https://toptiervegas.com">toptiervegas.com</a></footer>
   <script>document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.rc').forEach(r=>r.hidden=b.dataset.c!=='all'&&r.dataset.grad!==b.dataset.c)})</script>`;
-  return shell({ title: 'TTLV Recruits | Top Tier Las Vegas', desc: 'High school players in the Top Tier Las Vegas program, with verified measurables and video.', image: origin + '/icon-512.png', url: origin + '/recruits', body, index: opts.index });
+  return shell({ title: 'Top Tier Las Vegas Recruits', desc: 'High school players in the Top Tier Las Vegas program, with verified measurables and video.', image: origin + '/icon-512.png', url: origin + '/recruits', body, index: opts.index });
 }
 
 export function renderMissing(origin) {
-  return shell({ title: 'Profile not found | Top Tier Las Vegas', desc: 'This profile is not available.', body: `${topBar(origin)}<main><div class="card"><h2>This profile isn't available</h2><p>It may have been taken down or the link may be wrong.</p><a class="btn" href="${esc(origin)}/recruits">See all TTLV recruits</a></div></main>` });
+  return shell({ title: 'Profile not found | Top Tier Las Vegas', desc: 'This profile is not available.', body: `${topBar(origin)}<main><div class="card"><h2>This profile isn't available</h2><p>It may have been taken down or the link may be wrong.</p><a class="btn" href="${esc(origin)}/recruits">See all Top Tier Las Vegas recruits</a></div></main>` });
 }
