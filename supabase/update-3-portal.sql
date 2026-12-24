@@ -43,4 +43,7 @@ create policy docs_family_read on public.docs for select to authenticated
     )
   );
 
+grant usage on schema public to service_role;
+grant select on public.docs, public.members, public.player_stats to service_role;
+
 select 'Player portal is set up' as result;

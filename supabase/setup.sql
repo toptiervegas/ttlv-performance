@@ -232,6 +232,9 @@ create policy docs_family_read on public.docs for select to authenticated
   );
 
 
+grant usage on schema public to service_role;
+grant select on public.docs, public.members, public.player_stats to service_role;
+
 -- ---------------------------------------------------------------------------
 -- First admin: Patrick. Everyone else gets added from the app's Team page.
 -- ---------------------------------------------------------------------------
