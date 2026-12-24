@@ -1718,7 +1718,7 @@ Return JSON only, in this shape: {"playerName":"the player's name exactly as pri
 The pitching object follows these rules:\n${TMPDF_PIT}
 The hitting object follows these rules:\n${TMPDF_HIT}`;
 const normName=s=>String(s||'').toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
-function matchPlayer(name){const n=normName(name);if(!n)return null;const ps=Object.entries(S.players);
+function matchPlayer(name){name=String(name||'');const cm=/^\s*([^,]+),\s*(.+)$/.exec(name);if(cm)name=cm[2]+' '+cm[1];const n=normName(name);if(!n)return null;const ps=Object.entries(S.players);
  let hit=ps.find(([,p])=>normName(p.name)===n);if(hit)return hit[0];
  const parts=n.split(' ');const last=parts.at(-1),first=parts[0];
  const c=ps.filter(([,p])=>{const q=normName(p.name).split(' ');return q.at(-1)===last&&(q[0]===first||q[0][0]===first[0])});if(c.length===1)return c[0][0];
