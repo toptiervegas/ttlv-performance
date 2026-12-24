@@ -6,9 +6,9 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), { status, head
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const TEST_COLLS = { assessments: 'Hitting', strength: 'Strength', pitching: 'Pitching', fielding: 'Fielding' };
 const GAIN_KEYS = {
-  evMax: ['Max exit velo', 'mph', 1], evAvg: ['Avg exit velo', 'mph', 1], bs: ['Bat speed', 'mph', 1], fbMax: ['Fastball max velo', 'mph', 1],
-  fbAvg: ['Fastball avg velo', 'mph', 1], plyoV: ['Plyo velo', 'mph', 1], pullV: ['Pulldown velo', 'mph', 1], broad: ['Broad jump', 'in', 1],
-  cmj: ['Vertical jump', 'in', 1], mbRot: ['Med ball throw', 'mph', 1], sprint10: ['10-yard sprint', 'sec', -1], tbdlRel: ['Trap bar to body weight', 'x', 1], sixty: ['60-yard dash', 'sec', -1]
+  evMax: ['Max Exit Velo', 'mph', 1], evAvg: ['Avg Exit Velo', 'mph', 1], bs: ['Bat Speed', 'mph', 1], fbMax: ['Fastball Max Velo', 'mph', 1],
+  fbAvg: ['Fastball Avg Velo', 'mph', 1], plyoV: ['Plyo Velo', 'mph', 1], pullV: ['Pulldown Velo', 'mph', 1], broad: ['Broad Jump', 'in', 1],
+  cmj: ['Vertical Jump', 'in', 1], mbRot: ['Med Ball Throw', 'mph', 1], sprint10: ['10-yard sprint', 'sec', -1], tbdlRel: ['Trap Bar to Body Weight', 'x', 1], sixty: ['60-yard dash', 'sec', -1]
 };
 const laDate = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 const addDays = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };

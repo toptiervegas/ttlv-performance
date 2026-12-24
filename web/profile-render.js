@@ -2,6 +2,8 @@
    and by the app for previews, so a preview looks exactly like the real page.
    Everything that comes from a profile is escaped before it joins the HTML. */
 
+const SMALL = new Set(['of', 'to', 'and', 'vs', 'vs.', 'a', 'the', 'per', 'in', 'by', 'for', 'on', 'at']);
+function titleCase(l) { return l.split(' ').map((w, i) => (i && SMALL.has(w) ? w : w.split('-').map((p) => p.replace(/^([(]?)([a-z])/, (m, a, b) => a + b.toUpperCase())).join('-'))).join(' '); }
 export const METRICS = [
   ['evMax', 'Max exit velo', 'mph', 1, 1, 'Hitting'], ['evAvg', 'Avg exit velo', 'mph', 1, 1, 'Hitting'], ['ev90', '90th pct exit velo', 'mph', 1, 1, 'Hitting'],
   ['hh', 'Hard-hit rate', '%', 0, 1, 'Hitting'], ['ss', 'Sweet spot rate', '%', 0, 1, 'Hitting'], ['laAvg', 'Avg launch angle', '°', 1, 0, 'Hitting'],
@@ -18,7 +20,7 @@ export const METRICS = [
   ['mbRot', 'Rotational med ball', 'mph', 1, 1, 'Strength and power'], ['tbdl1rm', 'Trap bar deadlift (est. max)', 'lb', 0, 1, 'Strength and power'],
   ['bench1rm', 'Bench press (est. max)', 'lb', 0, 1, 'Strength and power'], ['pullups', 'Pull-ups', 'reps', 0, 1, 'Strength and power'],
   ['plyoV', 'Best plyo velo', 'mph', 1, 1, 'Strength and power'], ['pullV', 'Best pulldown velo', 'mph', 1, 1, 'Strength and power']
-].map(([k, l, u, d, dir, g]) => ({ k, l, u, d, dir, g }));
+].map(([k, l, u, d, dir, g]) => ({ k, l: titleCase(l), u, d, dir, g }));
 export const MK = Object.fromEntries(METRICS.map((m) => [m.k, m]));
 export const GROUPS = ['Hitting', 'Pitching', 'Speed and defense', 'Strength and power'];
 export const CONTACT = { name: 'Patrick Flowers', role: 'Director of Baseball Operations and Player Development', email: 'flowers@toptierwins.com', phone: '(630) 390-8241' };
@@ -56,7 +58,7 @@ const tierPill = (s) => {
 };
 const srcLine = (s) => (s.ps ? `<div class="src ${s.pb === 'pbr' ? 'pbr' : ''}">${s.pb === 'pbr' ? '✓ ' : s.pb === 'ttlv' ? '✓ ' : ''}${esc(s.ps)}</div>` : '');
 const youTube = (u) => { const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : null; };
-export const shortL = (l) => l.replace(/\s*\(est\. max\)/, '').replace(/^(.*) \((max|avg)\)$/, (m, a, b) => (b === 'max' ? 'Max ' : 'Avg ') + a.toLowerCase());
+export const shortL = (l) => l.replace(/\s*\(est\. max\)/i, '').replace(/^(.*) \((max|avg)\)$/i, (m, a, b) => (b.toLowerCase() === 'max' ? 'Max ' : 'Avg ') + a);
 const posLine = (d) => [d.pos, d.pos2].filter(Boolean).join(' / ');
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">';
