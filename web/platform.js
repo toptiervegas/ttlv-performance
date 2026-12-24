@@ -223,7 +223,7 @@
     return g;
   }
   function signInScreen(msg) {
-    const g = gate(`<p class="gsub">Sign in with the email TTLV has on file. We'll send you a 6-digit code.</p>
+    const g = gate(`<p class="gsub">Sign in with the email TTLV has on file. We'll email you a sign-in code.</p>
       <form id="gEmail"><label class="f">Email<input type="email" id="gE" autocomplete="email" required value="${esc(localStorage.getItem('ttlv-last-email') || '')}"></label>
       <button class="pri" type="submit">Send my code</button></form><p class="gerr" id="gErr">${esc(msg || '')}</p>`);
     g.querySelector('#gEmail').onsubmit = async (e) => {
@@ -234,8 +234,8 @@
     };
   }
   function codeScreen(email) {
-    const g = gate(`<p class="gsub">We emailed <b>${esc(email)}</b>. Enter the 6-digit code, or open the email on this device and tap the sign-in link. It can take a minute; check spam if you don't see it.</p>
-      <form id="gCode"><label class="f">6-digit code<input id="gC" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
+    const g = gate(`<p class="gsub">We emailed <b>${esc(email)}</b>. Enter the code, or open the email on this device and tap the sign-in link. It can take a minute; check spam if you don't see it.</p>
+      <form id="gCode"><label class="f">Sign-in code<input id="gC" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
       <button class="pri" type="submit">Sign in</button></form><p class="gerr" id="gErr"></p><button class="ghost sm" id="gBack" type="button">Use a different email</button>`);
     g.querySelector('#gC').focus();
     g.querySelector('#gBack').onclick = () => signInScreen();

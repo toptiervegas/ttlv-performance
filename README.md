@@ -8,12 +8,9 @@ Top Tier Las Vegas player development app: testing, plans, leaderboards, approva
 - `supabase/update-2-files.sql` private storage for Trackman PDFs
 
 ## Hosting
-Cloudflare Pages, connected to this repository.
-- Build command: none. Output directory: `web`.
-- Environment variables (Settings > Variables and Secrets):
-  - `ANTHROPIC_API_KEY` (secret)
-  - `SUPABASE_URL` = https://zgvdyzrvrsiiksazvkqd.supabase.co
-  - `SUPABASE_KEY` = the publishable key in `web/config.js`
+Cloudflare Workers, connected to this repository (Workers & Pages > Create application > From Git repository).
+- `wrangler.jsonc` holds the deploy settings; `worker.js` serves `web/` and routes `/api/claude`.
+- Add one secret in Cloudflare (Settings > Variables and Secrets): `ANTHROPIC_API_KEY`.
 - Custom domain: performance.toptiervegas.com
 
 ## Roles
