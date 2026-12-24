@@ -3,5 +3,8 @@
 window.TTLV_CONFIG = {
   supabaseUrl: 'https://zgvdyzrvrsiiksazvkqd.supabase.co',
   supabaseKey: 'sb_publishable_NYFFq9g2YmWWsY4Nck1iHg_A1clPP-C',
-  appName: 'TTLV Performance'
+  appName: 'TTLV Performance',
+  // Where public recruiting profiles are shared from. Blank uses this app's address.
+  // After the domain moves, set it to 'https://performance.toptiervegas.com'.
+  publicBase: ''
 };

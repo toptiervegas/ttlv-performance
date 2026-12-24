@@ -70,6 +70,11 @@ button.sm{min-height:34px;padding:5px 10px;font-size:14px}
 .check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .check:last-child{border-bottom:0}.check b{font-weight:600}.check small{display:block;color:var(--mute);font-size:13.5px}
 .phase{margin-bottom:18px}.phase h4{font:700 18px "Barlow Condensed";margin:0 0 2px;display:flex;gap:8px;align-items:center}
+.nocase input,.nocase textarea,input.nc{text-transform:none;letter-spacing:normal}.nocase ::placeholder,input.nc::placeholder{text-transform:none}
+.recrow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.recrow:last-child{border-bottom:0}.recrow:hover{background:var(--field)}.recrow small{display:block;color:var(--mute)}.recst{text-align:right}
+.bignum{font:700 30px "Barlow Condensed"}.mgrp{margin:10px 0}.mgrp>small{display:block;color:var(--mute);font-weight:600;margin-bottom:4px}.mchk{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}.mchk input{width:20px;height:20px;min-height:0;flex:none}.mchk span{flex:1;min-width:150px}.mchk small{color:var(--mute);width:100%;padding-left:30px}
+.recph{width:140px;height:175px;object-fit:cover;border-radius:10px;background:var(--navy);flex:none}.recph.empty{display:flex;align-items:center;justify-content:center;color:#b9c8e0;font-size:14px}.vrow{margin-top:8px}
+@media (max-width:600px){.recrow{grid-template-columns:1fr auto}.recrow .btn{display:none}}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font:600 13px Barlow;background:var(--sky);color:var(--skyink);white-space:nowrap}
 .pill.red{background:light-dark(#fde4e8,#3a1420);color:var(--bad)}.pill.green{background:light-dark(#dff4ea,#11301f);color:var(--good)}.pill.amber{background:light-dark(#fff0d6,#3a2a10);color:var(--warn)}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -406,15 +411,15 @@ function flagsFor(A){
 const route=()=>{const h=(location.hash||'#hub').slice(1);const [r,...rest]=h.split('-');return {r:r||'hub',id:rest.join('-')}};
 function nav(h){if(location.hash==='#'+h)render();else location.hash=h}
 window.addEventListener('hashchange',()=>{flushSave();render()});
-const TABS={hub:[['hub','Dashboard'],['tonight','Tonight'],['approvals','Approvals'],['lb','Leaderboards'],['players','Players'],['dnew','Add data'],['station','Station mode'],['packs','Drill packs'],['bench','Benchmarks'],['team','Team']],
+const TABS={hub:[['hub','Dashboard'],['tonight','Tonight'],['approvals','Approvals'],['lb','Leaderboards'],['players','Players'],['rec','Recruiting'],['dnew','Add data'],['station','Station mode'],['packs','Drill packs'],['bench','Benchmarks'],['team','Team']],
  hit:[['roster','Roster'],['new','New assessment'],['drills','Drill library'],['targets','Targets'],['guide','How it works']],
  fld:[['roster','Roster'],['fnew','New assessment'],['fguide','Checklist']],
  str:[['roster','Roster'],['snew','New test'],['sprog','Program'],['stargets','Standards'],['sguide','How it works']],
  pit:[['roster','Roster'],['pnew','New assessment'],['tlog','Throwing log'],['tprog','Program'],['ptargets','Standards'],['pguide','How it works']]};
 const DEPTS=[['hub','Program'],['hit','Hitting'],['fld','Fielding'],['str','Strength'],['pit','Pitching']];
-const DEPT_OF={tonight:'hub',station:'hub',approvals:'hub',team:'hub',dnew:'hub',dses:'hub',hub:'hub',lb:'hub',players:'hub',card:'hub',dev:'hub',packs:'hub',bench:'hub',new:'hit',drills:'hit',targets:'hit',guide:'hit',assess:'hit',report:'hit',snew:'str',stest:'str',sreport:'str',sprog:'str',stargets:'str',sguide:'str',pnew:'pit',ptest:'pit',preport:'pit',ptargets:'pit',pguide:'pit',tlog:'pit',tprog:'pit',fnew:'fld',ftest:'fld',freport:'fld',fguide:'fld'};
+const DEPT_OF={rec:'hub',recp:'hub',tonight:'hub',station:'hub',approvals:'hub',team:'hub',dnew:'hub',dses:'hub',hub:'hub',lb:'hub',players:'hub',card:'hub',dev:'hub',packs:'hub',bench:'hub',new:'hit',drills:'hit',targets:'hit',guide:'hit',assess:'hit',report:'hit',snew:'str',stest:'str',sreport:'str',sprog:'str',stargets:'str',sguide:'str',pnew:'pit',ptest:'pit',preport:'pit',ptargets:'pit',pguide:'pit',tlog:'pit',tprog:'pit',fnew:'fld',ftest:'fld',freport:'fld',fguide:'fld'};
 function setDept(d){if(d&&d!==S.dept){S.dept=d;try{localStorage.setItem('tieros-dept',d)}catch(e){}}}
-function setTabs(r){setDept(DEPT_OF[r]);if(S.dept==='hub'&&!DEPT_OF[r])setDept('hit');const on={dses:'dnew',card:'players',dev:'players',player:'roster',assess:'new',report:'roster',stest:'snew',sreport:'roster',ptest:'pnew',preport:'roster',ftest:'fnew',freport:'roster'}[r]||r;
+function setTabs(r){setDept(DEPT_OF[r]);if(S.dept==='hub'&&!DEPT_OF[r])setDept('hit');const on={recp:'rec',dses:'dnew',card:'players',dev:'players',player:'roster',assess:'new',report:'roster',stest:'snew',sreport:'roster',ptest:'pnew',preport:'roster',ftest:'fnew',freport:'roster'}[r]||r;
  $('#dept').innerHTML=DEPTS.map(([k,l])=>`<button type="button" data-dept="${k}" class="${S.dept===k?'on':''}" aria-pressed="${S.dept===k}">${l}</button>`).join('');
  $('#tabs').innerHTML=TABS[S.dept].map(([k,l])=>`<a href="#${k}" data-r="${k}" class="${on===k?'on':''}">${l}</a>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dept]');if(!b)return;if(b.dataset.dept==='hub'){setDept('hub');nav('hub');return}setDept(b.dataset.dept);const {r}=route();if(DEPT_OF[r]&&DEPT_OF[r]!==b.dataset.dept)nav('roster');else render()});
@@ -455,6 +460,8 @@ function renderInner(){
  if(r==='dnew')return app.innerHTML=bn+vDNew(),bindDNew();
  if(r==='station')return app.innerHTML=bn+vStation(),bindStation();
  if(r==='tonight')return app.innerHTML=bn+vTonight(),bindTonight();
+ if(r==='rec')return app.innerHTML=bn+vRec(),bindRec();
+ if(r==='recp'&&S.players[id])return app.innerHTML=bn+vRecP(id),bindRecP(id);
  if(r==='dses'&&(S.sess||{})[id])return app.innerHTML=bn+vDSes(id),bindDSes(id);
  if(r==='lb')return app.innerHTML=bn+vLB(id),bindLB();
  if(r==='players')return app.innerHTML=bn+vPlayers(),bindPlayers();
@@ -1754,7 +1761,7 @@ const isApproved=A=>!A||!A.__m||!A.__m.st||A.__m.st==='approved';
 function statsFor(pid){const p=S.players[pid];const out={};HM.forEach(m=>{const src=HSRC[m.src];if(!src.ok(p))return;
  const ser=src.of(pid).filter(([,A])=>isApproved(A)).slice().reverse().map(([,A])=>({d:A.date||'',v:src.v(A,m.k)})).filter(x=>x.v!=null&&isFinite(x.v));if(!ser.length)return;
  const lt=ser[ser.length-1],f=ser[0];let pk=lt;if(m.dir)ser.forEach(x=>{if(m.dir*x.v>m.dir*pk.v)pk=x});const r3=v=>+(+v).toFixed(3);
- out[m.k]={v:r3(lt.v),d:lt.d,p:r3(pk.v),pd:pk.d,f:r3(f.v),fd:f.d,n:ser.length}});return out}
+ const o={v:r3(lt.v),d:lt.d,p:r3(pk.v),pd:pk.d,f:r3(f.v),fd:f.d,n:ser.length};if(m.dir){const nt=natl(pid,m.k,pk.v);if(nt.pct!=null){o.np=nt.pct;o.nl=nt.lvl}else if(nt.lvl&&nt.cls==='green'){o.nm='above';o.nl=nt.lvl}}out[m.k]=o});return out}
 function schedulePublish(){if(!window.TT||!TT.isStaff()||S.mode!=='db')return;clearTimeout(pubT);pubT=setTimeout(publishStats,4000)}
 async function publishStats(){try{const be=TT.be;
  if(!pubLoaded){(await be.listStats()).forEach(r=>{pubLast[r.pid]=stableStr({name:r.name,grad:r.grad,stats:r.stats})});pubLoaded=true}
@@ -1787,23 +1794,23 @@ function bindTonight(){const N=S.tn;$('#tnDate').onchange=e=>{if(e.target.value)
  const c=$('#tnClear');if(c)c.onclick=()=>saveAtt([])}
 
 /* ---------- Player and parent portal ---------- */
-const FAM_TABS=[['week','This week'],['numbers','My numbers'],['boards','Leaderboards'],['checkin','Arm check-in']];
+const FAM_TABS=[['week','This week'],['numbers','My numbers'],['boards','Leaderboards'],['checkin','Arm check-in'],['profile','Recruiting']];
 async function loadPeers(force){if(S.peersBusy||(!force&&S.peersAt&&Date.now()-S.peersAt<300000))return;S.peersBusy=true;try{S.peers=await TT.be.peerStats();S.peersAt=Date.now()}catch(e){S.peers=S.peers||[];S.peersAt=Date.now()}S.peersBusy=false;render()}
 function famIds(){return Object.keys(S.players).filter(id=>(TT.me.players||[]).includes(id)).sort((a,b)=>(S.players[a].name||'').localeCompare(S.players[b].name||''))}
 const ttlvAge=p=>{const g=gradeOf(p&&p.grad);return g==null?null:Math.max(8,Math.min(18,g+6))};
 const isYoung=p=>{const a=ttlvAge(p);return a!=null&&a<=12};
 const peerRows=(k,grad,which)=>(S.peers||[]).filter(r=>r.stats&&r.stats[k]&&(grad==null||r.grad===grad)).map(r=>({pid:r.pid,name:r.name,grad:r.grad,v:r.stats[k][which||'v']})).filter(r=>r.v!=null);
 function renderFamily(){const {r}=route();const F=S.fam=S.fam||{};const ids=famIds();if(!ids.includes(F.pid))F.pid=ids[0]||null;const pid=F.pid,p=S.players[pid];
- const tabs=FAM_TABS.filter(([k])=>k!=='checkin'||(p&&pitches(p)));const tab=tabs.some(t=>t[0]===r)?r:'week';
+ if(!S.profAt)loadProfiles();const tabs=FAM_TABS.filter(([k])=>(k!=='checkin'||(p&&pitches(p)))&&(k!=='profile'||(p&&(S.prof||{})[pid])));const tab=tabs.some(t=>t[0]===r)?r:'week';
  $('#dept').innerHTML=ids.length>1?ids.map(id=>`<button type="button" data-fpid="${esc(id)}" class="${id===pid?'on':''}" aria-pressed="${id===pid}">${esc(S.players[id].name)}</button>`).join(''):'';
  $('#tabs').innerHTML=tabs.map(([k,l])=>`<a href="#${k}" class="${tab===k?'on':''}">${l}</a>`).join('');
  if(S.mode==='loading'){app.innerHTML='<p class="status">Loading…</p>';return}
  if(!p){app.innerHTML='<div class="card"><div class="empty"><h3>No player linked yet</h3><p>Ask Patrick to link your account to your player, then sign in again.</p></div></div>';return}
  if(!S.peersAt)loadPeers();
- app.innerHTML=(tab==='numbers'?fNumbers(pid):tab==='boards'?fBoards(pid):tab==='checkin'?fCheckin(pid):fWeek(pid));
+ app.innerHTML=(tab==='numbers'?fNumbers(pid):tab==='boards'?fBoards(pid):tab==='checkin'?fCheckin(pid):tab==='profile'?fProfile(pid):fWeek(pid));
  app.querySelectorAll('[data-fpid]').forEach(b=>b.onclick=()=>{F.pid=b.dataset.fpid;render()});
  document.querySelectorAll('#dept [data-fpid]').forEach(b=>b.onclick=()=>{F.pid=b.dataset.fpid;render()});
- if(tab==='boards')bindFBoards(pid);if(tab==='checkin')bindFCheckin(pid)}
+ if(tab==='boards')bindFBoards(pid);if(tab==='checkin')bindFCheckin(pid);if(tab==='profile')bindFProfile(pid)}
 function fHead(pid,sub){const p=S.players[pid];return `<div class="hubhead"><div><h2>${esc(p.name)}</h2><p>${esc(sub||pMeta(p))}</p></div></div>`}
 function fGoal(pid,g){const st=mstats(pid,g.k),m=hm(g.k),cur=st?st.latest.v:null,base=num(g.base),tgt=num(g.target);let prog=null;
  if(cur!=null&&base!=null&&tgt!=null&&tgt!==base)prog=Math.max(0,Math.min(100,Math.round((cur-base)/(tgt-base)*100)));const met=cur!=null&&tgt!=null&&(m.dir<0?cur<=tgt:cur>=tgt);
@@ -2361,6 +2368,178 @@ function liveRender(){if(!S.canLive||!S.canLive())return;
 document.addEventListener('pointerdown',()=>{S.lastTap=Date.now()},true);
 function lostSync(e){if(S.lost)return;S.lost=true;toast('Live updates stopped. Reload to see the latest.');const b=$('#syncBanner');if(!b&&app.firstChild)app.insertAdjacentHTML('afterbegin',syncBanner())}
 const syncBanner=()=>S.lost?'<div class="banner" id="syncBanner">Live updates from other staff stopped. Your edits still save. Reload the page to see everyone\'s latest entries.</div>':'';
+
+/* ---------- Recruiting profiles: public pages college coaches can open, approved by a parent ---------- */
+const REC_CORE={hit:['evMax','evAvg','bsMax','bs','sixty','sprint10','ifVelo','ofVelo','cVelo','pop'],pit:['fbMax','fbAvg','fbSpin','fbIvb','ext','strike'],ath:['broad','cmj']};
+let RENDER=null;const loadRender=()=>RENDER||(RENDER=import('./profile-render.js'));
+async function loadProfiles(){if(S.profBusy)return;S.profBusy=true;try{const rows=await TT.be.profiles();S.prof=Object.fromEntries(rows.map(r=>[r.pid,r]))}catch(e){console.warn('Could not load profiles',e);S.prof=S.prof||{}}S.profBusy=false;S.profAt=Date.now();render()}
+const isHS=p=>{const g=gradeOf(p&&p.grad);return g!=null&&g>=9};
+function profStatus(pid){const p=S.players[pid],r=(S.prof||{})[pid];
+ if(!r)return {k:'none',t:'No profile',c:''};
+ if(!isHS(p))return {k:'young',t:'Not in high school yet',c:'amber'};
+ if(!r.published)return {k:'draft',t:'Draft',c:''};
+ if(!r.consent_at)return {k:'wait',t:'Waiting on parent',c:'amber'};
+ return {k:'live',t:'Live',c:'green'}}
+const profUrl=r=>TT.publicBase+'/p/'+r.slug;
+const slugify=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50);
+const niceName=s=>{s=String(s||'').trim().replace(/\s+/g,' ');return s===s.toLowerCase()||s===s.toUpperCase()||/[a-z][A-Z]{2,}/.test(s)?s.toLowerCase().replace(/(^|[\s'-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):s};
+const shortL=l=>l.replace(/\s*\(est\. max\)/,'').replace(/^(.*) \((max|avg)\)$/,(m,a,b)=>(b==='max'?'Max ':'Avg ')+a.toLowerCase());
+const SLUG_OK=/^[a-z0-9][a-z0-9-]{2,59}$/;
+const mName=e=>((TT.members||[]).find(m=>m.email===e)||{}).name||e||'';
+function newProfile(pid){const p=S.players[pid]||{},st=statsFor(pid),pit=pitches(p),hit=(p.role||'')!=='Pitcher';
+ const want=[...(hit?REC_CORE.hit:[]),...(pit?REC_CORE.pit:[]),...REC_CORE.ath];const name=niceName(p.name);
+ return {pid,slug:slugify(name)+(gradN(p)?'-'+gradN(p):''),grad:gradN(p),published:false,
+  data:{name,pos:String(p.pos||'').toUpperCase().split(/[\/,]+/)[0].trim(),pos2:String(p.pos||'').toUpperCase().split(/[\/,]+/)[1]?.trim()||'',bats:p.bats||'',throws:p.throws||'',ht:'',wt:st.bw?String(Math.round(st.bw.v)):'',school:niceName(p.school),city:'Las Vegas, NV',team:niceName(p.team),
+   commit:'',gpa:'',bio:'',highlights:'',videos:[],photo:'',x:'',ig:'',contact:null,metrics:want.filter(k=>st[k])}}}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function recDraft(pid){if(!S.rd||S.rd.pid!==pid){const r=(S.prof||{})[pid];S.rd=r?clone({pid:r.pid,slug:r.slug,grad:r.grad,published:r.published,data:r.data||{}}):newProfile(pid);S.rd.dirty=!r}return S.rd}
+function previewStats(pid){return statsFor(pid)}
+async function openPreview(pid,D,label){const w=window.open('','_blank');try{const R=await loadRender();
+ const html=R.renderProfile({slug:D.slug,grad:D.grad,data:D.data,stats:previewStats(pid),updated:new Date().toISOString()},{origin:location.origin,preview:label});
+ if(w){w.document.open();w.document.write(html);w.document.close()}else{const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));location.href=u}}catch(e){if(w)w.close();toast('Could not build the preview')}}
+
+/* Share tools: QR code and a 1080x1350 graphic for Instagram and X */
+async function loadQR(){if(window.qrcode)return;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/qrcode.js';s.onload=res;s.onerror=()=>rej(new Error('QR code tool did not load'));document.head.appendChild(s)})}
+function drawQR(x,text,X,Y,size){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=size/(n+8);x.fillStyle='#fff';x.fillRect(X,Y,size,size);x.fillStyle='#0f2142';
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(Math.floor(X+(c+4)*m),Math.floor(Y+(r+4)*m),Math.ceil(m),Math.ceil(m))}
+const loadImg=(src,cors)=>new Promise(res=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+const saveBlob=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
+const toBlob=c=>new Promise((res,rej)=>{try{c.toBlob(b=>b?res(b):rej(new Error('Could not make the image')),'image/png')}catch(e){rej(e)}});
+const fontsReady=()=>Promise.all(['700 100px "Barlow Condensed"','600 40px Barlow','500 30px Barlow'].map(f=>document.fonts.load(f).catch(()=>{})));
+function fitFont(x,text,maxW,size,weight,fam){let s=size;do{x.font=`${weight} ${s}px ${fam}`;if(x.measureText(text).width<=maxW)break;s-=4}while(s>24);return s}
+async function qrPng(r){await loadQR();await fontsReady();const c=document.createElement('canvas');c.width=1000;c.height=1170;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,1170);drawQR(x,profUrl(r),0,0,1000);
+ const nm=String(r.data.name||'').toUpperCase();x.fillStyle='#0f2142';x.textAlign='center';fitFont(x,nm,900,70,700,'"Barlow Condensed"');x.fillText(nm,500,1065);x.font='500 34px Barlow';x.fillStyle='#5b6678';x.fillText('Scan for his TTLV recruiting profile',500,1125);return toBlob(c)}
+async function shareCard(r,stats,withPhoto=true){await loadQR();await fontsReady();const R=await loadRender();const d=r.data||{},W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#0f2142';x.fillRect(0,0,W,H);const ph=withPhoto&&d.photo?await loadImg(d.photo,true):null,lg=await loadImg('logo.png');let top;
+ if(ph){const h=780,sc=Math.max(W/ph.width,h/ph.height),w2=ph.width*sc,h2=ph.height*sc;x.save();x.beginPath();x.rect(0,0,W,h);x.clip();x.drawImage(ph,(W-w2)/2,Math.min(0,(h-h2)*.3),w2,h2);x.restore();
+  const g=x.createLinearGradient(0,360,0,780);g.addColorStop(0,'rgba(15,33,66,0)');g.addColorStop(1,'rgba(15,33,66,1)');x.fillStyle=g;x.fillRect(0,360,W,421);top=600}
+ else{if(lg){x.globalAlpha=.07;const s=900;x.drawImage(lg,(W-s)/2,120,s,s*lg.height/lg.width);x.globalAlpha=1}top=330}
+ if(lg){const lh=120;x.drawImage(lg,52,44,lg.width*lh/lg.height,lh)}
+ x.fillStyle='#c8102e';x.fillRect(52,top,130,10);const nm=String(d.name||'').toUpperCase();x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';
+ fitFont(x,nm,W-104,124,700,'"Barlow Condensed"');x.fillText(nm,52,top+128);
+ x.font='600 40px Barlow';x.fillStyle='#d9e9f6';x.fillText([r.grad&&'CLASS OF '+r.grad,[d.pos,d.pos2].filter(Boolean).join('/'),d.bats&&d.throws&&'B/T '+d.bats+'/'+d.throws].filter(Boolean).join('  ·  ').toUpperCase(),52,top+188);
+ x.font='500 32px Barlow';x.fillStyle='#9fb3d1';x.fillText([d.school,d.city].filter(Boolean).join(' · '),52,top+236);let y=top+270;
+ if(d.commit){const t='COMMITTED · '+String(d.commit).toUpperCase();fitFont(x,t,W-150,36,700,'"Barlow Condensed"');const tw=x.measureText(t).width;x.fillStyle='#c8102e';x.beginPath();x.roundRect(52,y,tw+48,58,29);x.fill();x.fillStyle='#fff';x.fillText(t,76,y+42);y+=80}
+ const rows=R.metricRows(d,stats).flatMap(g=>g.rows).slice(0,4);if(rows.length){const n=rows.length,gap=16,tw=(W-104-gap*(n-1))/n,th=168,ty=Math.max(y+10,H-210-th-24);
+  rows.forEach((o,i)=>{const tx=52+i*(tw+gap);x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.roundRect(tx,ty,tw,th,18);x.fill();x.fillStyle='#fff';const v=R.fmtVal(o.k,o.s.p),u=R.unitOf(o.k);x.font='600 26px Barlow';const uw=u?x.measureText(u.toUpperCase()).width+8:0;
+   fitFont(x,v,tw-40-uw,78,700,'"Barlow Condensed"');x.fillText(v,tx+20,ty+86);const vw=x.measureText(v).width;if(u){x.font='600 26px Barlow';x.fillStyle='#9fb3d1';x.fillText(u.toUpperCase(),tx+26+vw,ty+86)}
+   x.fillStyle='#d9e9f6';const lb=shortL(o.m.l).toUpperCase();fitFont(x,lb,tw-36,26,600,'Barlow');x.fillText(lb,tx+20,ty+128)})}
+ x.fillStyle='#08152c';x.fillRect(0,H-210,W,210);x.fillStyle='#c8102e';x.fillRect(0,H-210,W,6);drawQR(x,profUrl(r),W-52-160,H-185,160);
+ x.fillStyle='#fff';x.font='700 54px "Barlow Condensed"';x.fillText('EXPECT GREATNESS.',52,H-118);x.font='600 28px Barlow';x.fillStyle='#9fb3d1';
+ x.fillText('SCAN FOR HIS FULL PROFILE',52,H-72);x.font='500 24px Barlow';fitFont(x,profUrl(r).replace(/^https?:\/\//,''),W-330,24,500,'Barlow');x.fillText(profUrl(r).replace(/^https?:\/\//,''),52,H-38);
+ try{return await toBlob(c)}catch(e){if(ph)return shareCard(r,stats,false);throw e}}
+function shareTools(r){return `<div class="row" style="margin-top:8px"><input readonly value="${esc(profUrl(r))}" class="nc" style="flex:1;min-width:220px" id="shUrl" aria-label="Profile link">
+ <button class="ghost" id="shCopy">Copy link</button><a class="btn ghost" href="${esc(profUrl(r))}" target="_blank" rel="noopener">Open</a></div>
+ <div class="row" style="margin-top:8px"><button class="ghost" id="shQR">Download QR code</button><button class="pri" id="shCard">Download share graphic</button></div>
+ <p class="hint">The graphic is sized for Instagram and X posts. The QR code works on a printed card, a bat bag tag or a showcase sheet.</p>`}
+function bindShare(pid,r,stats){const n=slugify(r.data.name||'player');
+ const cp=$('#shCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(profUrl(r));toast('Link copied')}catch(e){$('#shUrl').select();toast('Press Ctrl+C or Cmd+C to copy')}};
+ const q=$('#shQR');if(q)q.onclick=async()=>{q.disabled=true;try{saveBlob(await qrPng(r),n+'-qr.png')}catch(e){toast(e.message||'Could not make the QR code')}q.disabled=false};
+ const g=$('#shCard');if(g)g.onclick=async()=>{g.disabled=true;g.textContent='Making it…';try{saveBlob(await shareCard(r,stats),n+'-ttlv.png')}catch(e){toast(e.message||'Could not make the graphic')}g.disabled=false;g.textContent='Download share graphic'}}
+async function resizePhoto(file){const u=URL.createObjectURL(file);const img=await loadImg(u);URL.revokeObjectURL(u);if(!img)throw new Error('Could not read that image. Try a JPG or PNG.');
+ const max=1100,sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Could not resize the photo')),'image/jpeg',.86))}
+
+/* Staff: the list */
+function vRec(){if(!S.profAt)loadProfiles();const F=S.rf=S.rf||{cls:'all'};if(F.cls!=='all'&&!classes().includes(+F.cls))F.cls='all';
+ const ids=Object.keys(S.players).filter(id=>isHS(S.players[id])||(S.prof||{})[id]).filter(id=>inCls(S.players[id],F.cls))
+  .sort((a,b)=>(gradN(S.players[a])||9999)-(gradN(S.players[b])||9999)||(S.players[a].name||'').localeCompare(S.players[b].name||''));
+ const all=Object.keys(S.prof||{}).map(profStatus),cnt=k=>all.filter(s=>s.k===k).length;
+ const rows=ids.map(id=>{const p=S.players[id],st=profStatus(id),r=(S.prof||{})[id];
+  return `<a class="recrow" href="#recp-${esc(id)}"><div><b>${esc(niceName(p.name))}</b><small>${esc([gradN(p)&&'Class of '+gradN(p),p.pos,p.school].filter(Boolean).join(' · '))}</small></div>
+  <div class="recst"><span class="pill ${st.c}">${esc(st.t)}</span>${r&&r.consent_at?`<small>Approved ${esc(String(r.consent_at).slice(0,10))}</small>`:''}</div><span class="btn ghost sm">${r?'Edit':'Set up'}</span></a>`}).join('');
+ return `<div class="row" style="margin-bottom:12px"><h2 class="sp">Recruiting profiles</h2><a class="btn ghost" href="${esc(TT.publicBase)}/recruits" target="_blank" rel="noopener">Open public recruits page</a></div>
+ <div class="card"><div class="row" style="gap:18px"><div><b class="bignum">${cnt('live')}</b> <span class="status">live</span></div><div><b class="bignum">${cnt('wait')}</b> <span class="status">waiting on a parent</span></div><div><b class="bignum">${cnt('draft')}</b> <span class="status">drafts</span></div></div>
+ <p class="hint" style="margin-bottom:0">How it works: set up the profile and publish it. It goes public once a parent approves it in their portal, or once you record a parent's OK here. A parent can take it down at any time. Only high school players get public profiles, and only approved numbers show.</p></div>
+ <div style="margin-bottom:10px">${clsChips(F.cls,'rcls')}</div>
+ <div class="card" style="padding:6px 8px">${S.profAt?rows||'<p class="status" style="padding:10px">No high school players in this class.</p>':'<p class="status" style="padding:10px">Loading profiles…</p>'}</div>`}
+function bindRec(){app.querySelectorAll('[data-rcls]').forEach(b=>b.onclick=()=>{S.rf.cls=b.dataset.rcls;render()})}
+
+/* Staff: one player's profile */
+function vRecP(pid){if(!S.profAt){loadProfiles();return '<p class="status">Loading profile…</p>'}const p=S.players[pid],D=recDraft(pid),d=D.data,r=(S.prof||{})[pid],st=profStatus(pid),stats=previewStats(pid);
+ const f=(k,l,ph,extra)=>`<label class="f">${l}<input data-rf="${k}" value="${esc(d[k]||'')}" placeholder="${esc(ph||'')}" ${extra||''}></label>`;
+ const sel=(k,l,opts)=>`<label class="f">${l}<select data-rf="${k}">${['',...opts].map(v=>`<option value="${v}" ${d[k]===v?'selected':''}>${v||'Not set'}</option>`).join('')}</select></label>`;
+ const have=HM.filter(m=>stats[m.k]&&!/^fld/.test(m.k)&&m.k!=='bw'&&m.k!=='tbdlRel'&&m.k!=='benchRel'&&m.k!=='laSd'&&m.k!=='conn');
+ const grp=[...new Set(have.map(m=>m.g))];
+ const mets=have.length?grp.map(g=>`<div class="mgrp"><small>${esc(g)}</small>${have.filter(m=>m.g===g).map(m=>{const s=stats[m.k],on=(d.metrics||[]).includes(m.k);
+   return `<label class="mchk"><input type="checkbox" data-mk="${m.k}" ${on?'checked':''}><span>${esc(m.l)}</span><b>${esc(hval(m.k,s.p))}</b><small>${esc(s.pd||'')}${s.np!=null?' · '+esc(tierOf(s.np))+' '+ord(s.np):''}</small></label>`}).join('')}</div>`).join('')
+  :'<p class="status">No approved numbers yet. They show up here once tests are approved.</p>';
+ const vids=(d.videos||[]).map((v,i)=>`<div class="row vrow"><input class="nc" data-vt="${i}" value="${esc(v.t||'')}" placeholder="Title, e.g. Summer 2026 BP" style="flex:1;min-width:160px"><input class="nc" data-vu="${i}" value="${esc(v.u||'')}" placeholder="https://youtube.com/…" style="flex:2;min-width:220px"><button class="ghost sm" data-vdel="${i}" aria-label="Remove video">Remove</button></div>`).join('');
+ const c=d.contact||{};const cons=r&&r.consent_at?`<span class="pill green">Approved</span> <span class="status">${r.consent_role==='admin'?'Recorded by '+esc(mName(r.consent_by))+': "'+esc(r.consent_note||'')+'"':'By parent '+esc(mName(r.consent_by))} on ${esc(String(r.consent_at).slice(0,10))}</span>`:'<span class="pill amber">Not approved yet</span> <span class="status">A parent approves it in their portal (Recruiting tab).</span>';
+ const parents=(TT.members||[]).filter(m=>m.role==='parent'&&(m.players||[]).includes(pid));
+ return `<div class="row" style="margin-bottom:12px"><a class="btn ghost sm" href="#rec">← All profiles</a><h2 class="sp">${esc(niceName(p.name))}</h2><span class="pill ${st.c}">${esc(st.t)}</span><button class="ghost" id="recPrev">Preview</button><button class="pri" id="recSave">${r?'Save':'Create profile'}</button></div>
+ ${!isHS(p)?'<div class="banner">He isn\'t in high school yet, so this profile stays private even if it\'s published and approved.</div>':''}
+ <div class="nocase">
+ <div class="card"><h3>Status</h3>
+  <label class="mchk" style="margin-top:8px"><input type="checkbox" id="pubOn" ${D.published?'checked':''}><span><b>Published</b>. It goes public once a parent approves it too.</span></label>
+  <div style="margin-top:10px">${r?cons:'<span class="status">Create the profile first. Then a parent can approve it.</span>'}</div>
+  ${r&&TT.isAdmin()?`<div class="row" style="margin-top:10px"><input class="nc" id="cNote" placeholder="Record a parent's OK, e.g. Mom approved by text 12/23" style="flex:1;min-width:240px"><button class="ghost" id="cRec">Record approval</button>${r.consent_at?'<button class="ghost" id="cClear">Clear approval</button>':''}</div>`:''}
+  ${r&&!parents.length?'<p class="hint">No parent account is linked to him yet. Add one on the Team page so they can approve it themselves.</p>':''}
+  ${st.k==='live'?`<h3 style="margin-top:16px">Share</h3>${shareTools(r)}`:r?'<p class="hint">Share tools (link, QR code and graphic) turn on once the profile is live.</p>':''}</div>
+ <div class="card"><h3>Basics</h3><div class="grid" style="margin-top:10px">
+  ${f('name','Name on profile','Jordan Diaz')}
+  <label class="f">Profile link<div class="in"><em>/p/</em><input data-rs="1" class="nc" value="${esc(D.slug)}" placeholder="jordan-diaz-2028"></div></label>
+  <label class="f">Grad year<input data-rg="1" inputmode="numeric" value="${esc(D.grad||'')}"></label>
+  ${f('pos','Primary position','SS')}${f('pos2','Second position','RHP')}${sel('bats','Bats',['R','L','S'])}${sel('throws','Throws',['R','L'])}
+  ${f('ht','Height','6\'1"')}${f('wt','Weight (lb)','185','inputmode="numeric"')}${f('school','High school','')}${f('city','Hometown','Las Vegas, NV')}${f('team','TTLV team','2028 Americans')}
+  ${f('commit','College commitment','Leave blank if uncommitted')}${f('gpa','GPA (optional)','3.6')}${f('x','X handle (optional)','@handle')}${f('ig','Instagram (optional)','@handle')}</div></div>
+ <div class="card"><h3>Photo</h3><div class="row" style="margin-top:10px;align-items:flex-start">${d.photo?`<img src="${esc(d.photo)}" alt="" class="recph">`:'<div class="recph empty">No photo</div>'}
+  <div><label class="btn ghost" style="cursor:pointer">Upload photo<input type="file" accept="image/*" id="phFile" hidden></label>${d.photo?' <button class="ghost" id="phDel">Remove</button>':''}
+  <p class="hint">A clear upper-body photo in uniform works best. It's resized and its location data is removed before upload.</p></div></div></div>
+ <div class="card"><h3>About</h3><label class="f" style="margin-top:10px">Short bio<textarea data-rf="bio" rows="4" maxlength="1200" placeholder="Two or three sentences a college coach should know: his game, work habits, what he's improving.">${esc(d.bio||'')}</textarea></label>
+  <label class="f" style="margin-top:10px">Highlights, one per line<textarea data-rf="highlights" rows="4" placeholder="2026 PBR Nevada All-State&#10;Hit .412 for TTLV 17U Americans">${esc(d.highlights||'')}</textarea></label></div>
+ <div class="card"><h3>Video</h3><p class="hint">YouTube links play right on the page. Hudl, X and other links show as buttons.</p>${vids}<button class="ghost" id="vAdd" style="margin-top:8px">Add video</button></div>
+ <div class="card"><h3>Numbers to show</h3><p class="hint">Only approved numbers. The profile shows his best number, its date, how much he's gained and the national tier for his age group. Numbers stay current as new tests are approved.</p>${mets}</div>
+ <div class="card"><h3>Recruiting contact</h3><p class="hint">College coaches contact TTLV, never the family directly. Blank uses Patrick's contact.</p><div class="grid">
+  <label class="f">Name<input class="nc" data-rc="name" value="${esc(c.name||'')}" placeholder="Patrick Flowers"></label><label class="f">Email<input class="nc" data-rc="email" value="${esc(c.email||'')}" placeholder="flowers@toptierwins.com"></label>
+  <label class="f">Phone<input class="nc" data-rc="phone" value="${esc(c.phone||'')}" placeholder="(630) 390-8241"></label></div></div>
+ <div class="card"><h3>Never public</h3><p class="hint" style="margin:0">Family phone, email and address, coach notes, development plans, arm check-ins, leaderboard ranks and anything waiting for approval.</p>
+  ${r?'<button class="ghost" id="recDel" style="margin-top:12px">Delete profile</button>':''}</div>
+ </div><div class="row"><button class="pri" id="recSave2">${r?'Save':'Create profile'}</button><button class="ghost" id="recPrev2">Preview</button></div>`}
+function bindRecP(pid){if(!S.profAt)return;const D=S.rd,d=D.data,r=(S.prof||{})[pid];const dirty=()=>{D.dirty=true};
+ app.querySelectorAll('[data-rf]').forEach(e=>e.addEventListener('input',()=>{d[e.dataset.rf]=e.value;dirty()}));
+ app.querySelectorAll('[data-rf]').forEach(e=>e.addEventListener('change',()=>{d[e.dataset.rf]=e.value;dirty()}));
+ const sl=$('[data-rs]');sl.oninput=()=>{D.slug=sl.value.trim().toLowerCase();dirty()};const gr=$('[data-rg]');gr.oninput=()=>{D.grad=parseInt(gr.value,10)||null;dirty()};
+ app.querySelectorAll('[data-rc]').forEach(e=>e.oninput=()=>{d.contact=d.contact||{};d.contact[e.dataset.rc]=e.value.trim();if(!Object.values(d.contact).some(Boolean))d.contact=null;dirty()});
+ app.querySelectorAll('[data-mk]').forEach(e=>e.onchange=()=>{const k=e.dataset.mk;d.metrics=(d.metrics||[]).filter(x=>x!==k);if(e.checked)d.metrics.push(k);dirty()});
+ app.querySelectorAll('[data-vt]').forEach(e=>e.oninput=()=>{d.videos[+e.dataset.vt].t=e.value;dirty()});app.querySelectorAll('[data-vu]').forEach(e=>e.oninput=()=>{d.videos[+e.dataset.vu].u=e.value.trim();dirty()});
+ app.querySelectorAll('[data-vdel]').forEach(b=>b.onclick=()=>{d.videos.splice(+b.dataset.vdel,1);dirty();render()});
+ $('#vAdd').onclick=()=>{d.videos=d.videos||[];if(d.videos.length>=12){toast('Up to 12 videos');return}d.videos.push({t:'',u:''});dirty();render()};
+ $('#pubOn').onchange=e=>{D.published=e.target.checked;dirty()};
+ const pf=$('#phFile');pf.onchange=async()=>{const file=pf.files[0];if(!file)return;toast('Uploading photo…');try{const blob=await resizePhoto(file);d.photo=await TT.be.uploadPhoto(blob);dirty();render();toast('Photo added. Save to keep it.')}catch(e){toast(e.message||'Could not upload the photo')}};
+ const pd=$('#phDel');if(pd)pd.onclick=()=>{d.photo='';dirty();render()};
+ const save=async()=>{if(!SLUG_OK.test(D.slug||'')){toast('The profile link needs at least 3 letters, numbers or dashes');return}
+  const bad=(d.videos||[]).find(v=>v.u&&!/^https:\/\//i.test(v.u));if(bad){toast('Video links need to start with https://');return}
+  d.videos=(d.videos||[]).filter(v=>v.u);d.name=(d.name||'').trim();if(!d.name){toast('Enter a name');return}
+  try{const row=await TT.be.saveProfile({pid,slug:D.slug,grad:D.grad,data:d,published:!!D.published});S.prof=S.prof||{};S.prof[pid]=row;D.dirty=false;toast(r?'Saved':'Profile created');render()}
+  catch(e){toast(e.code==='23505'||/duplicate|unique/i.test(e.message||'')?'Another player already uses that link. Change the profile link.':'Could not save: '+(e.message||'error'))}};
+ $('#recSave').onclick=save;$('#recSave2').onclick=save;
+ const prev=()=>openPreview(pid,D,'Preview: '+profStatus(pid).t+(D.dirty?', with unsaved changes':'')+'. Only you can see this.');$('#recPrev').onclick=prev;$('#recPrev2').onclick=prev;
+ const cr=$('#cRec');if(cr)cr.onclick=async()=>{const n=$('#cNote').value.trim();if(!n){toast('Write how the parent approved, e.g. "Dad approved by text 12/23"');return}try{await TT.be.recordConsent(pid,n);await loadProfiles();toast('Approval recorded')}catch(e){toast('Could not record it: '+(e.message||''))}};
+ const cc=$('#cClear');if(cc)cc.onclick=async()=>{if(!confirmBox())return;try{await TT.be.recordConsent(pid,'');await loadProfiles();toast('Approval cleared. The profile is private.')}catch(e){toast('Could not clear it')}};
+ const del=$('#recDel');if(del)del.onclick=async()=>{if(!confirmBox())return;try{await TT.be.removeProfile(pid);delete S.prof[pid];S.rd=null;toast('Profile deleted');nav('rec')}catch(e){toast('Could not delete it')}};
+ if(r&&profStatus(pid).k==='live')bindShare(pid,r,previewStats(pid))}
+function confirmBox(){return window.confirm('Are you sure?')}
+
+/* Family portal: the profile tab */
+function fProfile(pid){if(!S.profAt){loadProfiles();return '<p class="status">Loading…</p>'}const r=(S.prof||{})[pid],st=profStatus(pid),parent=TT.me&&TT.me.role==='parent',p=S.players[pid];
+ if(!r)return fHead(pid,'Recruiting profile')+'<div class="card"><p class="status">His coaches haven\'t set up a recruiting profile yet.</p></div>';
+ const first=String((r.data||{}).name||p.name||'').split(' ')[0];
+ const msg={draft:'His coaches are still putting it together.',wait:'It\'s ready. It goes public as soon as a parent approves it below.',live:'It\'s live. College coaches can open it with the link below.',young:'It stays private until he starts high school.'}[st.k]||'';
+ const ok=r.consent_at?`<p><span class="pill green">Approved</span> <span class="status">${r.consent_role==='admin'?'Recorded by TTLV':'By '+esc(r.consent_by||'')} on ${esc(String(r.consent_at).slice(0,10))}</span></p>`:'';
+ return fHead(pid,'Recruiting profile')+`<div class="card"><div class="row"><h3 class="sp">Status</h3><span class="pill ${st.c}">${esc(st.t)}</span></div><p>${esc(msg)}</p>
+  <button class="ghost" id="fpPrev">See his profile</button></div>
+ <div class="card"><h3>Parent approval</h3>${ok}
+  ${parent?(r.consent_at?`<p class="hint">You can take it down at any time. It goes private right away.</p><button class="ghost" id="fpNo">Take the profile down</button>`
+   :`<p>I'm ${esc(first)}'s parent or guardian, and I approve his TTLV recruiting profile being public.</p><button class="pri" id="fpYes">Approve and make it public</button><p class="hint">You can take it down at any time.</p>`)
+   :`<p class="status">${r.consent_at?'A parent approved it.':'A parent approves it from their own account before it goes public.'}</p>`}
+  <p class="hint" style="margin-top:12px"><b>Public:</b> his name, class, positions, school, photo, approved numbers, videos, bio and TTLV's recruiting contact. <b>Never public:</b> your phone, email or address, coach notes, his plans and check-ins, and leaderboard ranks.</p></div>
+ ${st.k==='live'?`<div class="card"><h3>Share it</h3>${shareTools(r)}</div>`:''}`}
+function bindFProfile(pid){const r=(S.prof||{})[pid];if(!r)return;
+ const pv=$('#fpPrev');if(pv)pv.onclick=()=>openPreview(pid,r,profStatus(pid).k==='live'?'This is his live profile.':'Preview: not public yet.');
+ const y=$('#fpYes');if(y)y.onclick=async()=>{y.disabled=true;try{await TT.be.profileConsent(pid,true);await loadProfiles();toast('Approved. Thank you.')}catch(e){toast('Could not save that: '+(e.message||''));y.disabled=false}};
+ const n=$('#fpNo');if(n)n.onclick=async()=>{if(!confirmBox())return;try{await TT.be.profileConsent(pid,false);await loadProfiles();toast('The profile is private now')}catch(e){toast('Could not save that')}};
+ if(profStatus(pid).k==='live')bindShare(pid,r,previewStats(pid))}
 
 /* ---------- Boot ---------- */
 async function boot(){

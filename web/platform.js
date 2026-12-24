@@ -70,7 +70,18 @@
       async listStats() { const { data, error } = await sb.from('player_stats').select('pid,name,grad,stats'); if (error) throw fail(error); return data; },
       async upsertStats(rows) { if (!rows.length) return; const { error } = await sb.from('player_stats').upsert(rows.map((r) => ({ ...r, updated_at: new Date().toISOString() })), { onConflict: 'pid' }); if (error) throw fail(error); },
       async removeStats(pids) { if (!pids.length) return; const { error } = await sb.from('player_stats').delete().in('pid', pids); if (error) throw fail(error); },
-      async peerStats() { const { data, error } = await sb.rpc('peer_stats'); if (error) throw fail(error); return data || []; }
+      async peerStats() { const { data, error } = await sb.rpc('peer_stats'); if (error) throw fail(error); return data || []; },
+      async profiles() { const { data, error } = await sb.from('profiles').select('*'); if (error) throw fail(error); return data || []; },
+      async saveProfile(row) { const { data, error } = await sb.from('profiles').upsert(row, { onConflict: 'pid' }).select('*').single(); if (error) throw fail(error); return data; },
+      async removeProfile(pid) { const { error } = await sb.from('profiles').delete().eq('pid', pid); if (error) throw fail(error); },
+      async profileConsent(pid, yes) { const { error } = await sb.rpc('profile_consent', { p: pid, yes }); if (error) throw fail(error); },
+      async recordConsent(pid, note) { const { error } = await sb.rpc('record_profile_consent', { p: pid, note }); if (error) throw fail(error); },
+      async uploadPhoto(blob) {
+        const path = `headshots/${crypto.randomUUID()}.jpg`;
+        const { error } = await sb.storage.from('public').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+        if (error) throw fail(error);
+        return sb.storage.from('public').getPublicUrl(path).data.publicUrl;
+      }
     };
   }
 
@@ -131,7 +142,18 @@
       async upsertStats(rows) { st.stats = st.stats || {}; rows.forEach((r) => { st.stats[r.pid] = r; }); save(); },
       async removeStats(pids) { (pids || []).forEach((p) => { if (st.stats) delete st.stats[p]; }); save(); },
       async peerStats() { const m = me(); const sy = new Date().getMonth() >= 8 ? new Date().getFullYear() + 1 : new Date().getFullYear();
-        return Object.values(st.stats || {}).map((r) => ({ ...r, name: ['admin', 'coach'].includes(m.role) || (m.players || []).includes(r.pid) || (r.grad && 12 - (r.grad - sy) >= 7) ? r.name : null })); }
+        return Object.values(st.stats || {}).map((r) => ({ ...r, name: ['admin', 'coach'].includes(m.role) || (m.players || []).includes(r.pid) || (r.grad && 12 - (r.grad - sy) >= 7) ? r.name : null })); },
+      async profiles() { const m = me(); const all = Object.values(st.profiles || {}); return ['admin', 'coach'].includes(m.role) ? all : all.filter((r) => (m.players || []).includes(r.pid)); },
+      async saveProfile(row) { const m = me(); if (!['admin', 'coach'].includes(m.role)) { const e = new Error('not allowed'); e.code = '42501'; throw e; }
+        st.profiles = st.profiles || {}; if (Object.values(st.profiles).some((r) => r.slug === row.slug && r.pid !== row.pid)) { const e = new Error('duplicate key value violates unique constraint "profiles_slug_key"'); e.code = '23505'; throw e; }
+        const old = st.profiles[row.pid] || {}; const r = { ...old, ...row, consent_by: old.consent_by || null, consent_role: old.consent_role || null, consent_at: old.consent_at || null, consent_note: old.consent_note || null, updated_at: new Date().toISOString() };
+        st.profiles[row.pid] = r; save(); return r; },
+      async removeProfile(pid) { if (st.profiles) delete st.profiles[pid]; save(); },
+      async profileConsent(pid, yes) { const m = me(); if (m.role !== 'parent' || !(m.players || []).includes(pid)) { const e = new Error('Only a parent linked to this player can approve the profile'); e.code = '42501'; throw e; }
+        const r = (st.profiles || {})[pid]; if (r) Object.assign(r, yes ? { consent_by: m.email, consent_role: 'parent', consent_at: new Date().toISOString(), consent_note: null } : { consent_by: null, consent_role: null, consent_at: null, consent_note: null }); save(); },
+      async recordConsent(pid, note) { const m = me(); if (m.role !== 'admin') throw new Error('Only the admin can record approval');
+        const r = (st.profiles || {})[pid]; const n = String(note || '').trim(); if (r) Object.assign(r, n ? { consent_by: m.email, consent_role: 'admin', consent_at: new Date().toISOString(), consent_note: n } : { consent_by: null, consent_role: null, consent_at: null, consent_note: null }); save(); },
+      async uploadPhoto(blob) { return await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); }); }
     };
   }
 
@@ -206,7 +228,7 @@
   });
 
   /* ---------------- Sign-in gate ---------------- */
-  const TT = window.TT = { me: null, be, members: [], names: {}, mock: MOCK };
+  const TT = window.TT = { me: null, be, members: [], names: {}, mock: MOCK, publicBase: String(CFG.publicBase || location.origin).replace(/\/+$/, '') };
   let dbApi = null;
   window.claude = {
     use: async (name) => {

@@ -1,5 +1,6 @@
 // Cloudflare deploy settings for TTLV Performance.
-// The app's files are served from web/; worker.js only handles /api/claude (Claude for Trackman PDFs and summaries).
+// The app's files are served from web/; worker.js handles /api/* and the public recruiting pages (/p/<link>, /recruits).
+// Set PROFILES_INDEX to "yes" (a plain variable in Cloudflare) to let Google index the public profiles. Off by default.
 // Secrets are NOT here. Add them in Cloudflare: ANTHROPIC_API_KEY, SUPABASE_SERVICE_KEY, RESEND_API_KEY.
 {
   "name": "ttlv-performance",
@@ -8,7 +9,7 @@
   "assets": {
     "directory": "./web",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/p/*", "/recruits", "/recruits/"]
   },
   "vars": {
     "SUPABASE_URL": "https://zgvdyzrvrsiiksazvkqd.supabase.co",
