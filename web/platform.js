@@ -66,7 +66,11 @@
         return path;
       },
       async fileUrl(path) { const { data, error } = await sb.storage.from('files').createSignedUrl(path, 3600); if (error) throw fail(error); return data.signedUrl; },
-      async token() { const s = await this.session(); return s && s.access_token; }
+      async token() { const s = await this.session(); return s && s.access_token; },
+      async listStats() { const { data, error } = await sb.from('player_stats').select('pid,name,grad,stats'); if (error) throw fail(error); return data; },
+      async upsertStats(rows) { if (!rows.length) return; const { error } = await sb.from('player_stats').upsert(rows.map((r) => ({ ...r, updated_at: new Date().toISOString() })), { onConflict: 'pid' }); if (error) throw fail(error); },
+      async removeStats(pids) { if (!pids.length) return; const { error } = await sb.from('player_stats').delete().in('pid', pids); if (error) throw fail(error); },
+      async peerStats() { const { data, error } = await sb.rpc('peer_stats'); if (error) throw fail(error); return data || []; }
     };
   }
 
@@ -98,10 +102,13 @@
       async verifyCode(email, code) { if (code !== '123456') { const e = new Error('Wrong code'); e.code = 'otp_expired'; throw e; } localStorage.setItem('ttlv-mock-signed', who); },
       async signOut() { localStorage.removeItem('ttlv-mock-signed'); },
       async me() { const m = me(); return m ? { ...m, uid: m.user_id } : { email: who, none: true }; },
-      async list(coll) { return Object.values(st.docs).filter((r) => r.coll === coll); },
+      async list(coll) { const m = me(); const fam = m && !['admin', 'coach'].includes(m.role);
+        return Object.values(st.docs).filter((r) => r.coll === coll && (!fam || coll === 'config' || coll === 'tprog' || coll === 'sprog' ||
+          ((m.players || []).includes(coll === 'players' ? r.id : (r.data || {}).pid) && (r.status === 'approved' || coll === 'throws')))); },
       async upsert(coll, id, data) {
         const k = coll + '/' + id, old = st.docs[k], d = dept(coll), m = me();
-        if (!m || !['admin', 'coach'].includes(m.role)) { const e = new Error('not allowed'); e.code = '42501'; throw e; }
+        const famOk = m && ['player', 'parent'].includes(m.role) && coll === 'throws' && (m.players || []).includes((data || {}).pid);
+        if (!m || (!['admin', 'coach'].includes(m.role) && !famOk)) { const e = new Error('not allowed'); e.code = '42501'; throw e; }
         const r = { ...(old || { created_by: m.user_id, status: 'approved' }), id, coll, data, updated_by: m.user_id, updated_at: new Date().toISOString() };
         if (d) {
           if (canApprove(d)) Object.assign(r, { status: 'approved', approved_by: m.user_id, approved_at: r.updated_at, note: null });
@@ -119,7 +126,12 @@
       async upload(file) { return 'mock/' + file.name; },
       async fileUrl() { return 'about:blank'; },
       async token() { return 'mock'; },
-      seed(data) { st = data; save(); }
+      seed(data) { st = data; save(); },
+      async listStats() { return Object.values(st.stats || {}); },
+      async upsertStats(rows) { st.stats = st.stats || {}; rows.forEach((r) => { st.stats[r.pid] = r; }); save(); },
+      async removeStats(pids) { (pids || []).forEach((p) => { if (st.stats) delete st.stats[p]; }); save(); },
+      async peerStats() { const m = me(); const sy = new Date().getMonth() >= 8 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+        return Object.values(st.stats || {}).map((r) => ({ ...r, name: ['admin', 'coach'].includes(m.role) || (m.players || []).includes(r.pid) || (r.grad && 12 - (r.grad - sy) >= 7) ? r.name : null })); }
     };
   }
 
@@ -198,7 +210,7 @@
   let dbApi = null;
   window.claude = {
     use: async (name) => {
-      if (name === 'db') return TT.me && TT.isStaff() ? (dbApi = dbApi || makeDb()) : null;
+      if (name === 'db') return TT.me ? (dbApi = dbApi || makeDb()) : null;
       if (name === 'sample') return TT.me && TT.isStaff() ? makeSample() : null;
       if (name === 'assets') return TT.me && TT.isStaff() ? assets : null;
       return null;
@@ -213,6 +225,7 @@
   TT.loadMembers = async () => { if (!TT.isStaff()) return []; try { TT.members = await be.members(); TT.names = {}; TT.members.forEach((m) => { if (m.user_id) TT.names[m.user_id] = m.name || m.email; }); } catch (e) { TT.members = []; } return TT.members; };
   TT.saveMember = async (m) => { await be.saveMember(m); await TT.loadMembers(); };
   TT.signOut = async () => { await be.signOut(); location.reload(); };
+  TT.isFamily = () => !!(TT.me && ['player', 'parent'].includes(TT.me.role));
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   function gate(html) {
@@ -249,10 +262,6 @@
     const g = gate(`<p class="gsub">You're signed in as <b>${esc(me.email)}</b>, but this email isn't on the TTLV list yet.</p><p class="gsub">Ask Patrick to add you, then sign in again.</p><button class="ghost" id="gOut">Sign out</button>`);
     g.querySelector('#gOut').onclick = TT.signOut;
   }
-  function familySoon(me) {
-    const g = gate(`<p class="gsub">Hi ${esc((me.name || '').split(' ')[0] || 'there')}. The player and parent side of the app is coming next: your plan, goals, numbers and arm check-ins.</p><p class="gsub">We'll let you know when it's ready.</p><button class="ghost" id="gOut">Sign out</button>`);
-    g.querySelector('#gOut').onclick = TT.signOut;
-  }
 
   let resolveReady;
   TT.ready = new Promise((r) => { resolveReady = r; });
@@ -262,8 +271,7 @@
     if (!me) { signInScreen(); return; }
     if (me.none) { noAccess(me); return; }
     TT.me = me;
-    if (!TT.isStaff()) { familySoon(me); return; }
-    await TT.loadMembers();
+    if (TT.isStaff()) await TT.loadMembers();
     const g = document.getElementById('gate'); if (g) g.remove(); document.body.classList.remove('gated');
     userChip();
     resolveReady(me);

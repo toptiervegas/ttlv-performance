@@ -1,6 +1,6 @@
 // Cloudflare deploy settings for TTLV Performance.
 // The app's files are served from web/; worker.js only handles /api/claude (Claude for Trackman PDFs and summaries).
-// The Anthropic key is NOT here: add it in Cloudflare as a secret named ANTHROPIC_API_KEY.
+// Secrets are NOT here. Add them in Cloudflare: ANTHROPIC_API_KEY, SUPABASE_SERVICE_KEY, RESEND_API_KEY.
 {
   "name": "ttlv-performance",
   "main": "worker.js",
@@ -14,5 +14,7 @@
     "SUPABASE_URL": "https://zgvdyzrvrsiiksazvkqd.supabase.co",
     "SUPABASE_KEY": "sb_publishable_NYFFq9g2YmWWsY4Nck1iHg_A1clPP-C"
   },
-  "keep_vars": true
+  "keep_vars": true,
+  // Monday email to staff: 15:00 UTC is 7 AM in Las Vegas in winter, 8 AM in summer.
+  "triggers": { "crons": ["0 15 * * 1"] }
 }

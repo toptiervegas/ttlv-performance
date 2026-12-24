@@ -6,11 +6,13 @@ Top Tier Las Vegas player development app: testing, plans, leaderboards, approva
 - `functions/api/claude.js` server function that lets staff use Claude for Trackman PDFs and summaries without exposing the API key
 - `supabase/setup.sql` database tables, roles and approval rules (run once)
 - `supabase/update-2-files.sql` private storage for Trackman PDFs
+- `supabase/update-3-portal.sql` player and parent portal (published stats, leaderboard names hidden for 12U and younger)
+- `functions/api/weekly.js` the Monday staff email (cron in `wrangler.jsonc`)
 
 ## Hosting
 Cloudflare Workers, connected to this repository (Workers & Pages > Create application > From Git repository).
 - `wrangler.jsonc` holds the deploy settings; `worker.js` serves `web/` and routes `/api/claude`.
-- Add one secret in Cloudflare (Settings > Variables and Secrets): `ANTHROPIC_API_KEY`.
+- Secrets in Cloudflare (Settings > Variables and Secrets): `ANTHROPIC_API_KEY`, `SUPABASE_SERVICE_KEY` (Supabase secret key, for the Monday email), `RESEND_API_KEY` (Resend sending key).
 - Custom domain: performance.toptiervegas.com
 
 ## Roles

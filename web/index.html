@@ -188,6 +188,13 @@ label.btn.busy{opacity:.6;pointer-events:none}label.btn.pri{background:var(--red
 .stin{display:flex;gap:8px}.stin label{display:flex;align-items:center;gap:6px}.stin input{width:110px;font-size:20px;min-height:46px;text-align:right;font-variant-numeric:tabular-nums}.stin em{font-style:normal;font-size:12px;color:var(--mute);width:44px}
 .stok{color:var(--good);font-weight:700;font-size:18px;text-align:center}
 @media(max-width:700px){.strow{grid-template-columns:minmax(0,1fr) 24px}.stin{grid-column:1/2;grid-row:2}.stin input{width:96px}}
+.tn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.tn-grid .card{margin:0}.tn-name{font:700 22px 'Barlow Condensed',sans-serif}
+.tn-pri{margin-top:8px}.tn-pri small{display:block;color:var(--mute);font-size:13.5px}
+.fday{border-bottom:1px solid var(--line);padding:8px 0}.fday summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fday summary::-webkit-details-marker{display:none}.fday[open] summary{margin-bottom:6px}
+.lbt tr.me td{background:var(--sky)}.wkframe{width:100%;height:640px;border:1px solid var(--line);border-radius:10px;margin-top:12px;background:#fff}.tn-card a{color:inherit;text-decoration:none}
+.famnum .prow{grid-template-columns:minmax(0,1.2fr) minmax(80px,.6fr) minmax(120px,1.2fr) 150px}.famnum .prow .pill{white-space:normal;font-size:11.5px}
+@media(max-width:700px){.famnum .prow{grid-template-columns:minmax(0,1fr) auto}.famnum .prow>div:last-child{grid-column:1/-1}}
+@media print{.tn-grid{grid-template-columns:1fr 1fr}.tn-card{break-inside:avoid;border:1px solid #ccd!important}.printonly{display:block!important}}
 @media print{header.top,.noprint,.toast{display:none!important}body{background:#fff}.card,.report .rb{border:0;box-shadow:none}}
 </style>
 </head>
@@ -301,7 +308,7 @@ const ALLM=[...BLAST,...TM];
 const ML=k=>ALLM.find(m=>m.k===k)||{k,l:k,u:''};
 
 /* ---------- State and storage ---------- */
-const S={players:{},assess:{},targets:{...DEFAULT_T},drills:null,stests:{},sprog:{},stargets:{},ptests:{},ptargets:{},tlog:{},tprog:{},ftests:{},sess:{},bench:null,packs:null,mode:'loading',editing:null,saveT:null,dept:(()=>{try{return localStorage.getItem('tieros-dept')||'hit'}catch(e){return 'hit'}})()};
+const S={players:{},assess:{},targets:{...DEFAULT_T},drills:null,stests:{},sprog:{},stargets:{},ptests:{},ptargets:{},tlog:{},tprog:{},ftests:{},sess:{},attend:{},bench:null,packs:null,mode:'loading',editing:null,saveT:null,dept:(()=>{try{return localStorage.getItem('tieros-dept')||'hit'}catch(e){return 'hit'}})()};
 let db=null;const LKEY='ttlv-hitlab-v1';
 const thaw=v=>v==null||typeof v!=='object'?v:JSON.parse(JSON.stringify(v));
 const snapMap=s=>{const out={};const arr=s&&(s.docs||s.items||(Array.isArray(s)?s:[]));(arr||[]).forEach(d=>{const id=d.id||(d.ref&&d.ref.id);const v=typeof d.data==='function'?d.data():(d.data!==undefined?d.data:d);if(id&&v&&typeof v==='object')out[id]=thaw(v)});return out};
@@ -399,20 +406,20 @@ function flagsFor(A){
 const route=()=>{const h=(location.hash||'#hub').slice(1);const [r,...rest]=h.split('-');return {r:r||'hub',id:rest.join('-')}};
 function nav(h){if(location.hash==='#'+h)render();else location.hash=h}
 window.addEventListener('hashchange',()=>{flushSave();render()});
-const TABS={hub:[['hub','Dashboard'],['approvals','Approvals'],['lb','Leaderboards'],['players','Players'],['dnew','Add data'],['station','Station mode'],['packs','Drill packs'],['bench','Benchmarks'],['team','Team']],
+const TABS={hub:[['hub','Dashboard'],['tonight','Tonight'],['approvals','Approvals'],['lb','Leaderboards'],['players','Players'],['dnew','Add data'],['station','Station mode'],['packs','Drill packs'],['bench','Benchmarks'],['team','Team']],
  hit:[['roster','Roster'],['new','New assessment'],['drills','Drill library'],['targets','Targets'],['guide','How it works']],
  fld:[['roster','Roster'],['fnew','New assessment'],['fguide','Checklist']],
  str:[['roster','Roster'],['snew','New test'],['sprog','Program'],['stargets','Standards'],['sguide','How it works']],
  pit:[['roster','Roster'],['pnew','New assessment'],['tlog','Throwing log'],['tprog','Program'],['ptargets','Standards'],['pguide','How it works']]};
 const DEPTS=[['hub','Program'],['hit','Hitting'],['fld','Fielding'],['str','Strength'],['pit','Pitching']];
-const DEPT_OF={station:'hub',approvals:'hub',team:'hub',dnew:'hub',dses:'hub',hub:'hub',lb:'hub',players:'hub',card:'hub',dev:'hub',packs:'hub',bench:'hub',new:'hit',drills:'hit',targets:'hit',guide:'hit',assess:'hit',report:'hit',snew:'str',stest:'str',sreport:'str',sprog:'str',stargets:'str',sguide:'str',pnew:'pit',ptest:'pit',preport:'pit',ptargets:'pit',pguide:'pit',tlog:'pit',tprog:'pit',fnew:'fld',ftest:'fld',freport:'fld',fguide:'fld'};
+const DEPT_OF={tonight:'hub',station:'hub',approvals:'hub',team:'hub',dnew:'hub',dses:'hub',hub:'hub',lb:'hub',players:'hub',card:'hub',dev:'hub',packs:'hub',bench:'hub',new:'hit',drills:'hit',targets:'hit',guide:'hit',assess:'hit',report:'hit',snew:'str',stest:'str',sreport:'str',sprog:'str',stargets:'str',sguide:'str',pnew:'pit',ptest:'pit',preport:'pit',ptargets:'pit',pguide:'pit',tlog:'pit',tprog:'pit',fnew:'fld',ftest:'fld',freport:'fld',fguide:'fld'};
 function setDept(d){if(d&&d!==S.dept){S.dept=d;try{localStorage.setItem('tieros-dept',d)}catch(e){}}}
 function setTabs(r){setDept(DEPT_OF[r]);if(S.dept==='hub'&&!DEPT_OF[r])setDept('hit');const on={dses:'dnew',card:'players',dev:'players',player:'roster',assess:'new',report:'roster',stest:'snew',sreport:'roster',ptest:'pnew',preport:'roster',ftest:'fnew',freport:'roster'}[r]||r;
  $('#dept').innerHTML=DEPTS.map(([k,l])=>`<button type="button" data-dept="${k}" class="${S.dept===k?'on':''}" aria-pressed="${S.dept===k}">${l}</button>`).join('');
  $('#tabs').innerHTML=TABS[S.dept].map(([k,l])=>`<a href="#${k}" data-r="${k}" class="${on===k?'on':''}">${l}</a>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dept]');if(!b)return;if(b.dataset.dept==='hub'){setDept('hub');nav('hub');return}setDept(b.dataset.dept);const {r}=route();if(DEPT_OF[r]&&DEPT_OF[r]!==b.dataset.dept)nav('roster');else render()});
 const app=$('#app');
-function render(){renderInner();try{approvalBar()}catch(e){console.error(e)}}
+function render(){if(window.TT&&TT.isFamily&&TT.isFamily()){renderFamily();return}renderInner();try{approvalBar()}catch(e){console.error(e)}schedulePublish()}
 function renderInner(){
  const {r,id}=route();HUBC.clear();setTabs(r);if(S.ac){S.ac.abort();S.ac=null}S.editing=null;S.sEditing=null;S.pEditing=null;S.fEditing=null;S.dEditing=null;
  const bn=(S.mode==='local'?'<div class="banner">Could not connect to the database, so changes are only kept on this device. Reload the page when you have a connection.</div>':'')+syncBanner();
@@ -447,6 +454,7 @@ function renderInner(){
  if(r==='team')return app.innerHTML=bn+vTeam(),bindTeam();
  if(r==='dnew')return app.innerHTML=bn+vDNew(),bindDNew();
  if(r==='station')return app.innerHTML=bn+vStation(),bindStation();
+ if(r==='tonight')return app.innerHTML=bn+vTonight(),bindTonight();
  if(r==='dses'&&(S.sess||{})[id])return app.innerHTML=bn+vDSes(id),bindDSes(id);
  if(r==='lb')return app.innerHTML=bn+vLB(id),bindLB();
  if(r==='players')return app.innerHTML=bn+vPlayers(),bindPlayers();
@@ -1739,6 +1747,125 @@ function bindBatch(){const B=S.batch;$('#bDest').onchange=e=>{B.dest=e.target.va
  const sv=$('#bSave');if(sv)sv.onclick=async()=>{sv.disabled=true;let ok=0,bad=0;for(const it of B.items){if(it.st!=='ready'||!it.pid)continue;sv.textContent=`Saving ${ok+bad+1}…`;try{await saveBatchItem(it,B.dest);it.st='saved';ok++}catch(err){it.st='error';it.err=err.message||'Could not save';bad++}}
   HUBC.clear();toast(`Saved ${ok} report${ok===1?'':'s'}${bad?`, ${bad} need a look`:''}`);render()}}
 
+/* ---------- Published stats: approved numbers that feed the portal, leaderboards and (later) public profiles ---------- */
+let pubT=null,pubLoaded=false;const pubLast={};
+const stableStr=v=>v&&typeof v==='object'?Array.isArray(v)?'['+v.map(stableStr).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stableStr(v[k])).join(',')+'}':JSON.stringify(v);
+const isApproved=A=>!A||!A.__m||!A.__m.st||A.__m.st==='approved';
+function statsFor(pid){const p=S.players[pid];const out={};HM.forEach(m=>{const src=HSRC[m.src];if(!src.ok(p))return;
+ const ser=src.of(pid).filter(([,A])=>isApproved(A)).slice().reverse().map(([,A])=>({d:A.date||'',v:src.v(A,m.k)})).filter(x=>x.v!=null&&isFinite(x.v));if(!ser.length)return;
+ const lt=ser[ser.length-1],f=ser[0];let pk=lt;if(m.dir)ser.forEach(x=>{if(m.dir*x.v>m.dir*pk.v)pk=x});const r3=v=>+(+v).toFixed(3);
+ out[m.k]={v:r3(lt.v),d:lt.d,p:r3(pk.v),pd:pk.d,f:r3(f.v),fd:f.d,n:ser.length}});return out}
+function schedulePublish(){if(!window.TT||!TT.isStaff()||S.mode!=='db')return;clearTimeout(pubT);pubT=setTimeout(publishStats,4000)}
+async function publishStats(){try{const be=TT.be;
+ if(!pubLoaded){(await be.listStats()).forEach(r=>{pubLast[r.pid]=stableStr({name:r.name,grad:r.grad,stats:r.stats})});pubLoaded=true}
+ const rows=[];Object.entries(S.players).forEach(([pid,p])=>{const row={pid,name:p.name||'',grad:gradN(p),stats:statsFor(pid)};const key=stableStr({name:row.name,grad:row.grad,stats:row.stats});if(pubLast[pid]!==key){rows.push(row);pubLast[pid]=key}});
+ const gone=Object.keys(pubLast).filter(pid=>!S.players[pid]);gone.forEach(pid=>delete pubLast[pid]);
+ for(let i=0;i<rows.length;i+=50)await be.upsertStats(rows.slice(i,i+50));if(gone.length)await be.removeStats(gone)}
+ catch(e){console.warn('Could not publish stats',e);pubLoaded=false;Object.keys(pubLast).forEach(k=>delete pubLast[k])}}
+
+/* ---------- Tonight sheet: who's here, what each player works on, pitcher readiness ---------- */
+function armToday(pid,date){const l=tlogOf(pid).filter(([,a])=>a.date===date&&(a.feel||a.pain==='Yes'||a.sore&&a.sore!=='None'));return l[0]?l[0][1]:null}
+function vTonight(){const N=S.tn=S.tn||{date:today(),cls:'all'};if(N.cls!=='all'&&!classes().includes(+N.cls))N.cls='all';const att=(((S.attend||{})[N.date])||{}).pids||[];
+ const all=Object.entries(S.players).filter(([,p])=>inCls(p,N.cls)).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
+ const here=all.filter(([id])=>att.includes(id));
+ const chips=all.map(([id,p])=>`<button type="button" class="chip ${att.includes(id)?'on':''}" data-tatt="${esc(id)}" aria-pressed="${att.includes(id)}">${esc(p.name)}</button>`).join('');
+ const card=([pid,p])=>{const D=devPlan(pid),fl=cardFlags(pid),ar=pitches(p)?armToday(pid,N.date):null,al=ar?tAlert(ar):null;
+  const arm=pitches(p)?(ar?`<span class="pill ${al?al.lvl:'green'}">${al?esc(al.t):'Arm feel '+esc(ar.feel||'')+' of 10'}</span>`:'<span class="pill amber">No arm check-in today</span>'):'';
+  const pri=D.pri.slice(0,2).map(n=>`<div class="tn-pri"><b>${esc(n.f)}</b> <span class="status">${esc(DL[n.d])}</span><small>${esc((n.pack?n.pack.items:[]).slice(0,2).map(it=>it.n+(it.dose?' ('+it.dose+')':'')).join(' · ')||'Coach choice')}</small></div>`).join('');
+  const g=(p.goals||[])[0];
+  return `<div class="card tn-card"><div class="row" style="margin-bottom:6px"><a class="sp" href="#card-${esc(pid)}"><b class="tn-name">${esc(p.name)}</b></a>${arm}</div>
+  <small class="status">${esc([gradN(p),p.pos,p.role].filter(Boolean).join(' · '))}${fl.length?` · ${fl.length} flag${fl.length===1?'':'s'}`:''}</small>
+  ${pri||'<p class="status" style="margin:6px 0 0">No priorities yet. Run his baselines.</p>'}
+  ${g?`<small class="status">Goal: ${esc(hm(g.k).l)} ${esc(hval(g.k,num(g.target)))}${g.by?' by '+esc(g.by):''}</small>`:''}</div>`};
+ return `<div class="row noprint" style="margin-bottom:12px"><h2 class="sp">Tonight</h2><input type="date" id="tnDate" value="${esc(N.date)}" style="max-width:180px"><button class="ghost" onclick="window.print()">Print</button></div>
+ <div class="card noprint"><div class="row" style="margin-bottom:8px"><h3 class="sp">Who's here (${here.length})</h3>${att.length?'<button class="ghost sm" id="tnClear">Clear</button>':''}</div>
+ <div style="margin-bottom:8px">${clsChips(N.cls,'tncls')}</div><div class="chips">${chips||'<span class="status">No players.</span>'}</div></div>
+ ${here.length?`<h2 class="printonly" style="margin-bottom:10px">Tonight · ${esc(N.date)}</h2><div class="tn-grid">${here.map(card).join('')}</div>`:'<div class="card"><p class="status">Tap the players who are here and each one gets a card with his top priorities, drills and arm readiness.</p></div>'}`}
+function bindTonight(){const N=S.tn;$('#tnDate').onchange=e=>{if(e.target.value){N.date=e.target.value;render()}};app.querySelectorAll('[data-tncls]').forEach(b=>b.onclick=()=>{N.cls=b.dataset.tncls;render()});
+ const saveAtt=async pids=>{S.attend=S.attend||{};S.attend[N.date]={date:N.date,pids};render();await put('attendance',N.date,{date:N.date,pids})};
+ app.querySelectorAll('[data-tatt]').forEach(b=>b.onclick=()=>{const cur=(((S.attend||{})[N.date])||{}).pids||[];const id=b.dataset.tatt;saveAtt(cur.includes(id)?cur.filter(x=>x!==id):[...cur,id])});
+ const c=$('#tnClear');if(c)c.onclick=()=>saveAtt([])}
+
+/* ---------- Player and parent portal ---------- */
+const FAM_TABS=[['week','This week'],['numbers','My numbers'],['boards','Leaderboards'],['checkin','Arm check-in']];
+async function loadPeers(force){if(S.peersBusy||(!force&&S.peersAt&&Date.now()-S.peersAt<300000))return;S.peersBusy=true;try{S.peers=await TT.be.peerStats();S.peersAt=Date.now()}catch(e){S.peers=S.peers||[];S.peersAt=Date.now()}S.peersBusy=false;render()}
+function famIds(){return Object.keys(S.players).filter(id=>(TT.me.players||[]).includes(id)).sort((a,b)=>(S.players[a].name||'').localeCompare(S.players[b].name||''))}
+const ttlvAge=p=>{const g=gradeOf(p&&p.grad);return g==null?null:Math.max(8,Math.min(18,g+6))};
+const isYoung=p=>{const a=ttlvAge(p);return a!=null&&a<=12};
+const peerRows=(k,grad,which)=>(S.peers||[]).filter(r=>r.stats&&r.stats[k]&&(grad==null||r.grad===grad)).map(r=>({pid:r.pid,name:r.name,grad:r.grad,v:r.stats[k][which||'v']})).filter(r=>r.v!=null);
+function renderFamily(){const {r}=route();const F=S.fam=S.fam||{};const ids=famIds();if(!ids.includes(F.pid))F.pid=ids[0]||null;const pid=F.pid,p=S.players[pid];
+ const tabs=FAM_TABS.filter(([k])=>k!=='checkin'||(p&&pitches(p)));const tab=tabs.some(t=>t[0]===r)?r:'week';
+ $('#dept').innerHTML=ids.length>1?ids.map(id=>`<button type="button" data-fpid="${esc(id)}" class="${id===pid?'on':''}" aria-pressed="${id===pid}">${esc(S.players[id].name)}</button>`).join(''):'';
+ $('#tabs').innerHTML=tabs.map(([k,l])=>`<a href="#${k}" class="${tab===k?'on':''}">${l}</a>`).join('');
+ if(S.mode==='loading'){app.innerHTML='<p class="status">Loading…</p>';return}
+ if(!p){app.innerHTML='<div class="card"><div class="empty"><h3>No player linked yet</h3><p>Ask Patrick to link your account to your player, then sign in again.</p></div></div>';return}
+ if(!S.peersAt)loadPeers();
+ app.innerHTML=(tab==='numbers'?fNumbers(pid):tab==='boards'?fBoards(pid):tab==='checkin'?fCheckin(pid):fWeek(pid));
+ app.querySelectorAll('[data-fpid]').forEach(b=>b.onclick=()=>{F.pid=b.dataset.fpid;render()});
+ document.querySelectorAll('#dept [data-fpid]').forEach(b=>b.onclick=()=>{F.pid=b.dataset.fpid;render()});
+ if(tab==='boards')bindFBoards(pid);if(tab==='checkin')bindFCheckin(pid)}
+function fHead(pid,sub){const p=S.players[pid];return `<div class="hubhead"><div><h2>${esc(p.name)}</h2><p>${esc(sub||pMeta(p))}</p></div></div>`}
+function fGoal(pid,g){const st=mstats(pid,g.k),m=hm(g.k),cur=st?st.latest.v:null,base=num(g.base),tgt=num(g.target);let prog=null;
+ if(cur!=null&&base!=null&&tgt!=null&&tgt!==base)prog=Math.max(0,Math.min(100,Math.round((cur-base)/(tgt-base)*100)));const met=cur!=null&&tgt!=null&&(m.dir<0?cur<=tgt:cur>=tgt);
+ return `<div class="check"><div><b>${esc(m.l)}: ${esc(hval(g.k,tgt))}</b><small>Started at ${esc(hval(g.k,base)||'none')} · Now ${esc(hval(g.k,cur)||'none')}${g.by?' · By '+esc(g.by):''}</small>${prog!=null?`<div class="bar" style="margin-top:6px;max-width:320px"><i style="width:${prog}%"></i></div>`:''}</div>${met?'<span class="pill green">Met</span>':''}</div>`}
+function fDays(days){return (days||[]).map(d=>`<details class="fday"><summary><b>${esc(DAYNAME[d.day]||d.day)}</b>${d.when?' <span class="status">'+esc(d.when)+'</span>':''} <span class="status">${esc(d.type||d.title||'')}</span></summary>${(d.ex||[]).map(e=>`<div class="check"><div><b>${esc(e.n)}</b><small>${esc([e.dose,e.b,e.note].filter(Boolean).join(' · '))}</small></div></div>`).join('')||'<p class="status">Rest</p>'}</details>`).join('')}
+function fWeek(pid){const p=S.players[pid],w=weekOf();const la=assessOf(pid)[0]?.[1],ls=stestsOf(pid)[0]?.[1],lp=pitches(p)?ptestsOf(pid)[0]?.[1]:null,lf=fields(p)?ftestsOf(pid)[0]?.[1]:null;
+ const nt=nextTest(today());const lib=drills();
+ const hit=la&&(la.plan||[]).length?(la.plan||[]).map(r=>{const d=lib.find(x=>x.id===r.drill);return `<div class="check"><div><b>${esc(d?d.name:'Drill')}</b><small>${esc([r.stage,r.reps?r.reps+' reps':'',r.cue].filter(Boolean).join(' · '))}</small></div></div>`}).join(''):'';
+ const plan=A=>A&&(A.plan||[]).length?(A.plan||[]).map(r=>`<div class="check"><div><b>${esc(r.ex||'')}</b><small>${esc([r.focus,r.dose,r.day,r.note].filter(Boolean).join(' · '))}</small></div></div>`).join(''):'';
+ const str=plan(ls),pit=plan(lp),fld=lf&&lf.drills?`<p class="summary" style="white-space:pre-line">${esc(lf.drills)}</p>`:'';
+ const sDays=progWeek(trackOf(p),w),tDays=pitches(p)?tprogWeek(w):[];
+ return `${fHead(pid,`${pMeta(p)}${nt?' · Next test '+nt:''}`)}
+ ${p.devSum?`<div class="card"><h3 style="margin-bottom:6px">From your coaches</h3><p class="summary">${esc(p.devSum)}</p></div>`:''}
+ <div class="card"><h3 style="margin-bottom:6px">Goals</h3>${(p.goals||[]).length?(p.goals||[]).map(g=>fGoal(pid,g)).join(''):'<p class="status">Your coaches will set goals after your next test.</p>'}</div>
+ ${hit?`<div class="card"><h3 style="margin-bottom:6px">Hitting plan</h3>${hit}</div>`:''}
+ ${str||sDays.length?`<div class="card"><h3 style="margin-bottom:6px">Strength this week · ${esc(w.l)}</h3>${str?`<h4 class="h4">Your focus</h4>${str}`:''}${sDays.length?`<h4 class="h4">The program</h4>${fDays(sDays)}`:''}</div>`:''}
+ ${pit||tDays.length?`<div class="card"><h3 style="margin-bottom:6px">Throwing this week · ${esc(w.l)}</h3>${pit?`<h4 class="h4">Your focus</h4>${pit}`:''}${tDays.length?`<h4 class="h4">The program</h4>${fDays(tDays)}`:''}<p style="margin-top:10px"><a class="btn pri sm" href="#checkin">Log today's arm check-in</a></p></div>`:''}
+ ${fld?`<div class="card"><h3 style="margin-bottom:6px">Fielding work</h3>${fld}</div>`:''}`}
+function fNumbers(pid){const p=S.players[pid],g=gradN(p),young=isYoung(p);
+ const panels=CARD_GROUPS.map(([title,d,keys])=>{const okp=d==='pit'?pitches(p):d==='fld'?fields(p):d==='hit'?HSRC.hit.ok(p):true;if(!okp)return '';
+  const rows=keys.map(k=>{const st=mstats(pid,k);if(!st)return '';const m=hm(k),x=st.latest;let bar='';
+   if(m.dir){const arr=peerRows(k,g).map(r=>r.v);const pr=arr.length>=3?prank(x.v,arr,m.dir):null;bar=pr!=null?pbar(pr):'<small class="status">Rank shows once 3 classmates test</small>'}
+   return `<div class="prow"><div class="pl"><b>${esc(m.l)}</b><small>${esc(x.date)}${st.ser.length>1?' · best '+esc(hfmt(k,st.peak.v)):''}</small></div><div class="pv"><strong>${esc(hval(k,x.v))}</strong></div><div class="pbw">${bar}</div><div>${natlPill(pid,k,x.v)}</div></div>`}).join('');
+  return rows?`<div class="card"><h3 style="margin-bottom:4px">${title}</h3>${rows}</div>`:''}).join('');
+ return `${fHead(pid)}<p class="hint">${young?'The bar shows where you stand in your age group at TTLV. 50 is the middle.':'The bar shows where you stand in your class at TTLV. 50 is the middle; red is ahead of most, blue is behind.'} The pill compares you to published national numbers for your age.</p>
+ <div class="cardgrid famnum">${panels||'<div class="card"><p class="status">Your numbers show up here after your first test.</p></div>'}</div>`}
+function fBoards(pid){const p=S.players[pid],g=gradN(p),young=isYoung(p),F=S.fam;const have=HM.filter(m=>m.dir&&(S.peers||[]).some(r=>r.stats&&r.stats[m.k]));
+ if(!have.length)return `${fHead(pid)}<div class="card"><p class="status">${S.peersAt?'Leaderboards fill in as players test.':'Loading…'}</p></div>`;
+ if(!F.k||!have.some(m=>m.k===F.k))F.k=(have.find(m=>mstats(pid,m.k))||have[0]).k;F.scope=F.scope||'class';
+ const m=hm(F.k),scope=young?'class':F.scope,rows=peerRows(F.k,scope==='class'?g:null).sort((a,b)=>m.dir*(b.v-a.v));const mine=rows.findIndex(r=>r.pid===pid);
+ const sel=`<label class="f" style="max-width:320px">Metric<select id="fbK">${have.map(x=>`<option value="${x.k}" ${x.k===F.k?'selected':''}>${esc(x.l)}</option>`).join('')}</select></label>`;
+ if(young){const msg=mine<0?'You have no number for this one yet.':`You're <b>${ord(mine+1)}</b> of ${rows.length} in your age group.`;const all=peerRows(F.k,null).map(r=>r.v);const pr=mine<0?null:prank(rows[mine].v,all,m.dir);
+  return `${fHead(pid)}<div class="card">${sel}<p style="margin:14px 0 6px;font-size:20px">${msg}</p>${pr!=null&&all.length>=3?`<p class="status">Better than ${pr}% of the whole program.</p>`:''}</div>`}
+ let rank=0,prev=null;const list=rows.map((r,i)=>{if(r.v!==prev){rank=i+1;prev=r.v}return {...r,rank}});const show=list.filter((r,i)=>i<25||r.pid===pid);
+ return `${fHead(pid)}<div class="card"><div class="row">${sel}${seg2('fbs',[['class','My class'],['all','Whole program']],F.scope)}</div></div>
+ <div class="card"><div class="scroll"><table class="lbt"><thead><tr><th class="n">#</th><th>Player</th><th>Class</th><th class="n">${esc(m.s)}</th></tr></thead><tbody>${show.map(r=>`<tr class="${r.pid===pid?'me':''}"><td class="n">${r.rank}</td><td>${r.name?esc(r.name):'<span class="status">Younger player</span>'}${r.pid===pid?' <span class="pill green">You</span>':''}</td><td>${esc(r.grad||'')}</td><td class="n"><b>${esc(hval(F.k,r.v))}</b></td></tr>`).join('')}</tbody></table></div></div>`}
+function bindFBoards(pid){const F=S.fam;const s=$('#fbK');if(s)s.onchange=e=>{F.k=e.target.value;render()};app.querySelectorAll('[data-fbs]').forEach(b=>b.onclick=()=>{F.scope=b.dataset.fbs;render()})}
+function fCheckin(pid){const p=S.players[pid],F=S.fam;F.ci=F.ci&&F.ci.pid===pid?F.ci:{pid,date:today(),sore:'None',pain:'No'};const a=F.ci;const w=weekOf(),dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(today()+'T12:00').getDay()];
+ const td=tprogWeek(w).find(d=>d.day===dn)||tprogWeek(w).find(d=>d.day==='Own'&&['Wed','Fri','Sun'].includes(dn));
+ const sel=(k,opts,v)=>`<select data-ck="${k}">${opts.map(o=>`<option ${String(v??'')===String(o)?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ const al=tAlert(a);const recent=tlogOf(pid).slice(0,7);
+ return `${fHead(pid,'Arm check-in')}
+ ${td?`<div class="card"><h3 style="margin-bottom:4px">Today's throwing: ${esc(td.type||'')}</h3><p class="status" style="margin:0">${esc((td.ex||[]).slice(0,4).map(e=>e.n).join(' · '))}${(td.ex||[]).length>4?' and more':''}</p></div>`:''}
+ <div class="card"><h3 style="margin-bottom:10px">Before you throw</h3><div class="grid">
+ <label class="f">Date<input type="date" data-ck="date" value="${esc(a.date)}"></label>
+ <label class="f">Arm feel, 1 to 10${sel('feel',['',10,9,8,7,6,5,4,3,2,1],a.feel)}</label>
+ <label class="f">Soreness${sel('sore',['None','General','Specific spot'],a.sore)}</label>
+ <label class="f">Where<input data-ck="soreWhere" value="${esc(a.soreWhere||'')}" placeholder="Back of the shoulder"></label>
+ <label class="f">Any pain?${sel('pain',['No','Yes'],a.pain)}</label>
+ <label class="f">Sleep last night<span class="in"><input type="number" inputmode="decimal" step="0.5" data-ck="sleep" value="${esc(a.sleep??'')}"><em>hours</em></span></label></div>
+ <div id="ckAlert">${al?`<div class="flag" style="margin-top:12px;border-left-color:var(--${al.lvl==='red'?'bad':'warn'})"><b>${al.lvl==='red'?'Stop':'Heads up'}</b>: ${esc(al.t)}${al.lvl==='red'?' Do not throw today until you talk to your coach.':''}</div>`:''}</div>
+ <h4 class="h4">After you throw (optional)</h4><div class="grid">${TCOUNTS.map(([k,l])=>`<label class="f">${l}<input type="number" inputmode="numeric" data-ck="${k}" value="${esc(a[k]??'')}"></label>`).join('')}</div>
+ <label class="f" style="margin-top:12px">Notes for your coach<textarea data-ck="notes" placeholder="How the arm felt, anything off">${esc(a.notes||'')}</textarea></label>
+ <p class="status" id="ckErr" style="color:var(--bad)"></p><div class="row"><span class="sp"></span><button class="pri" id="ckSave">Save check-in</button></div></div>
+ <div class="card"><h3 style="margin-bottom:6px">Recent</h3>${recent.length?recent.map(([,x])=>{const l=tAlert(x);return `<div class="check"><div><b>${esc(x.date)} · ${esc(x.type||'Check-in')}</b><small>${x.feel?'Arm feel '+esc(x.feel)+' · ':''}${tTotal(x)} throws${x.notes?' · '+esc(x.notes):''}</small></div>${l?`<span class="pill ${l.lvl}">${l.lvl==='red'?'Stop':'Watch'}</span>`:''}</div>`}).join(''):'<p class="status">No check-ins yet.</p>'}</div>`}
+function bindFCheckin(pid){const a=S.fam.ci;const upd=e=>{const k=e.target.dataset.ck;if(!k)return;a[k]=e.target.type==='number'?num(e.target.value):e.target.value;const al=tAlert(a);$('#ckAlert').innerHTML=al?`<div class="flag" style="margin-top:12px;border-left-color:var(--${al.lvl==='red'?'bad':'warn'})"><b>${al.lvl==='red'?'Stop':'Heads up'}</b>: ${esc(al.t)}${al.lvl==='red'?' Do not throw today until you talk to your coach.':''}</div>`:''};
+ app.querySelectorAll('[data-ck]').forEach(x=>{x.oninput=upd;x.onchange=upd});
+ $('#ckSave').onclick=async e=>{if(!a.feel){$('#ckErr').textContent='Pick your arm feel first.';return}e.currentTarget.disabled=true;
+  const existing=tlogOf(pid).find(([,x])=>x.date===a.date&&x.auto);const id=existing?existing[0]:uid();const base=existing?existing[1]:{created:Date.now(),type:'Check-in'};
+  const doc={...base,...a,pid,by:'player'};delete doc.__m;S.tlog=S.tlog||{};S.tlog[id]=doc;const ok=await put('throws',id,doc);
+  if(ok){toast('Check-in saved');S.fam.ci=null;render()}else{e.currentTarget.disabled=false;$('#ckErr').textContent='Could not save. Check your connection and try again.'}}}
+
 /* ---------- Data sessions: outside data (Prep Baseball events, Trackman, Rapsodo, Blast) with no coach notes ---------- */
 const SES_SRC=['Prep Baseball event','Trackman session','Rapsodo session','Blast session','HitTrax session','Other'];
 const EVMEAS=[{k:'sixty',l:'60-yard dash',u:'sec',d:2},{k:'ifVelo',l:'Infield velo',u:'mph'},{k:'ofVelo',l:'Outfield velo',u:'mph'},{k:'cVelo',l:'Catcher velo',u:'mph'},{k:'pop',l:'Pop time',u:'sec',d:2}];
@@ -2201,13 +2328,17 @@ function vTeam(){const E=S.team=S.team||{edit:null};const ms=(TT.members||[]).sl
  return `<div class="row" style="margin-bottom:12px"><h2 class="sp">Team</h2>${isA&&!E.edit?'<button class="pri" id="tmNew">Add someone</button>':''}</div>
  <p class="hint">Add someone here, then tell them to go to performance.toptiervegas.com and sign in with that email. They get a sign-in code by email; no password.</p>${form}
  <div class="card">${list||'<p class="status">No one yet.</p>'}</div>
+ ${isA?`<div class="card"><h3 style="margin-bottom:6px">Monday email</h3><p class="hint">Every Monday morning, admins and coaches get a summary: tests logged, entries waiting for approval, arm check-ins to look at, retests due, biggest gains and players with no baseline.</p><div class="row"><button class="ghost sm" id="wkPrev">Preview this week's email</button><button class="sm" id="wkMe">Send it to me now</button><span class="status" id="wkS"></span></div><div id="wkBox"></div></div>`:''}
  ${isA?`<div class="card"><h3 style="margin-bottom:6px">Move data from the old app</h3><p class="hint">One time only. Choose the export file Claude made from the old app; every player, test, session and setting comes over as approved. Running it again just overwrites the same records.</p><div class="row"><label class="btn">Choose export file<input type="file" accept=".json,application/json" id="impF" hidden></label><span class="status" id="impS"></span></div></div>`:''}`}
 async function importOld(file){const st=$('#impS');let data;try{data=JSON.parse(await file.text())}catch(e){st.textContent='That file is not an export.';return}
  const COLLS=['config','players','tprog','sprog','assessments','strength','pitching','fielding','sessions','throws'];const jobs=[];COLLS.forEach(c=>Object.entries(data[c]||{}).forEach(([id,d])=>{if(d&&typeof d==='object')jobs.push([c,id,d])}));
  if(!jobs.length){st.textContent='Nothing to import in that file.';return}let ok=0,bad=0;const db=await claude.use('db');
  for(const [c,id,d] of jobs){try{await db.collection(c).doc(id).set(d);ok++}catch(e){bad++}st.textContent=`Imported ${ok} of ${jobs.length}${bad?`, ${bad} failed`:''}…`}
  st.textContent=`Done: ${ok} records imported${bad?`, ${bad} failed. Run it again to retry those`:''}.`;toast('Import finished');setTimeout(()=>location.reload(),1500)}
-function bindTeam(){const E=S.team;const imp=$('#impF');if(imp)imp.onchange=e=>{const f=e.target.files[0];if(f)importOld(f)};const nb=$('#tmNew');if(nb)nb.onclick=()=>{E.edit='new';E.draft={email:'',name:'',role:'coach',approves:[],players:[],active:true};render()};
+async function weeklyCall(send){const st=$('#wkS');st.textContent=send?'Sending…':'Building…';try{const r=await fetch('/api/weekly',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(await TT.be.token())},body:JSON.stringify({send:send?'me':'preview'})});const j=await r.json().catch(()=>({}));
+ if(!r.ok){st.textContent=j.error||'Could not build the email';return}if(send){st.textContent='Sent to '+j.sent;return}st.textContent=`${j.recipients} staff will get it. Subject: ${j.subject}`;
+ const f=document.createElement('iframe');f.className='wkframe';f.setAttribute('sandbox','');f.srcdoc=j.html;const b=$('#wkBox');b.innerHTML='';b.appendChild(f)}catch(e){st.textContent='Could not reach the server'}}
+function bindTeam(){const E=S.team;const imp=$('#impF');if(imp)imp.onchange=e=>{const f=e.target.files[0];if(f)importOld(f)};const wp=$('#wkPrev');if(wp)wp.onclick=()=>weeklyCall(false);const wm=$('#wkMe');if(wm)wm.onclick=()=>weeklyCall(true);const nb=$('#tmNew');if(nb)nb.onclick=()=>{E.edit='new';E.draft={email:'',name:'',role:'coach',approves:[],players:[],active:true};render()};
  app.querySelectorAll('[data-tmed]').forEach(b=>b.onclick=()=>{const m=(TT.members||[]).find(x=>x.email===b.dataset.tmed);E.edit=m.email;E.draft=JSON.parse(JSON.stringify(m));render();window.scrollTo(0,0)});
  const f=$('#tmForm');if(!f)return;const D=E.draft;
  const read=()=>{if(E.edit==='new')D.email=$('#tmE').value.trim().toLowerCase();D.name=$('#tmN').value.trim();D.active=$('#tmA').value==='1';
@@ -2252,6 +2383,7 @@ async function boot(){
   db.doc('config/targetsStrength').onSnapshot(s=>{const v=docData(s);if(v&&typeof v==='object')S.stargets=v},()=>{});
   db.doc('config/drills').onSnapshot(s=>{const v=docData(s);if(v&&Array.isArray(v.list))S.drills=v.list},()=>{});
   db.collection('sessions').onSnapshot(s=>{const m=snapMap(s);if(S.pendingD&&S.sess[S.pendingD])m[S.pendingD]=S.sess[S.pendingD];if(S.dEditing&&route().r==='dses'&&S.sess[S.dEditing])m[S.dEditing]=S.sess[S.dEditing];S.sess=keepLocal('sessions',m,S.sess||{});live(render)},lostSync);
+  if(window.TT&&TT.isStaff())db.collection('attendance').onSnapshot(s=>{S.attend=keepLocal('attendance',snapMap(s),S.attend||{});live(render)},()=>{});
   db.doc('config/benchmarks').onSnapshot(s=>{const v=docData(s);if(v&&v.data&&typeof v.data==='object'){S.bench=v;live(render)}},()=>{});
   db.doc('config/packs').onSnapshot(s=>{const v=docData(s);if(v&&Array.isArray(v.list)){S.packs=v;live(render)}},()=>{});
  }catch(e){clearTimeout(t);db=null;useLocal()}}

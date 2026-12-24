@@ -1,13 +1,20 @@
-// TTLV Performance on Cloudflare Workers: serve the app, and route /api/claude to the Claude function.
-import { onRequestPost } from './functions/api/claude.js';
+// TTLV Performance on Cloudflare Workers: serve the app, route the API, and send the Monday email.
+import { onRequestPost as claude } from './functions/api/claude.js';
+import { onRequestPost as weekly, sendWeekly } from './functions/api/weekly.js';
+
+const API = { '/api/claude': claude, '/api/weekly': weekly };
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/claude') {
+    const handler = API[url.pathname];
+    if (handler) {
       if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
-      return onRequestPost({ request, env });
+      return handler({ request, env });
     }
     return env.ASSETS.fetch(request);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(sendWeekly(env).catch((e) => console.error('Monday email failed:', e && e.message)));
   }
 };

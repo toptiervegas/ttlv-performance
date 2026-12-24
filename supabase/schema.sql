@@ -146,9 +146,11 @@ create policy docs_staff on public.docs for all to authenticated
 drop policy if exists docs_family_read on public.docs;
 create policy docs_family_read on public.docs for select to authenticated
   using (
-    coll = 'config'
-    or coll in ('tprog','sprog')
-    or (pid = any(public.my_players()) and (status = 'approved' or coll = 'throws'))
+    (select m.role from public.me() m) is not null and (
+      coll = 'config'
+      or coll in ('tprog','sprog')
+      or (pid = any(public.my_players()) and (status = 'approved' or coll = 'throws'))
+    )
   );
 
 -- Players and parents log arm check-ins and throws for their own player only.
