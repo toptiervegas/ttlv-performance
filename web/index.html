@@ -184,6 +184,10 @@ label.btn.busy{opacity:.6;pointer-events:none}label.btn.pri{background:var(--red
 .tmrow .em,.tmform input[type=email]{text-transform:none}
 .plpick{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px}
 @media(max-width:700px){.aprow{grid-template-columns:minmax(0,1fr) auto}.aprow>div:nth-child(2){grid-column:1/-1;order:3}.tmrow{grid-template-columns:minmax(0,1fr) auto}.tmrow>div:nth-child(2),.tmrow>div:nth-child(3),.tmrow>div:nth-child(4){grid-column:1/-1}.uchip span{display:none}}
+.strow{display:grid;grid-template-columns:minmax(0,1fr) auto 28px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.strow:last-child{border-bottom:0}.strow small{display:block;color:var(--mute);font-size:13px}
+.stin{display:flex;gap:8px}.stin label{display:flex;align-items:center;gap:6px}.stin input{width:110px;font-size:20px;min-height:46px;text-align:right;font-variant-numeric:tabular-nums}.stin em{font-style:normal;font-size:12px;color:var(--mute);width:44px}
+.stok{color:var(--good);font-weight:700;font-size:18px;text-align:center}
+@media(max-width:700px){.strow{grid-template-columns:minmax(0,1fr) 24px}.stin{grid-column:1/2;grid-row:2}.stin input{width:96px}}
 @media print{header.top,.noprint,.toast{display:none!important}body{background:#fff}.card,.report .rb{border:0;box-shadow:none}}
 </style>
 </head>
@@ -395,13 +399,13 @@ function flagsFor(A){
 const route=()=>{const h=(location.hash||'#hub').slice(1);const [r,...rest]=h.split('-');return {r:r||'hub',id:rest.join('-')}};
 function nav(h){if(location.hash==='#'+h)render();else location.hash=h}
 window.addEventListener('hashchange',()=>{flushSave();render()});
-const TABS={hub:[['hub','Dashboard'],['approvals','Approvals'],['lb','Leaderboards'],['players','Players'],['dnew','Add data'],['packs','Drill packs'],['bench','Benchmarks'],['team','Team']],
+const TABS={hub:[['hub','Dashboard'],['approvals','Approvals'],['lb','Leaderboards'],['players','Players'],['dnew','Add data'],['station','Station mode'],['packs','Drill packs'],['bench','Benchmarks'],['team','Team']],
  hit:[['roster','Roster'],['new','New assessment'],['drills','Drill library'],['targets','Targets'],['guide','How it works']],
  fld:[['roster','Roster'],['fnew','New assessment'],['fguide','Checklist']],
  str:[['roster','Roster'],['snew','New test'],['sprog','Program'],['stargets','Standards'],['sguide','How it works']],
  pit:[['roster','Roster'],['pnew','New assessment'],['tlog','Throwing log'],['tprog','Program'],['ptargets','Standards'],['pguide','How it works']]};
 const DEPTS=[['hub','Program'],['hit','Hitting'],['fld','Fielding'],['str','Strength'],['pit','Pitching']];
-const DEPT_OF={approvals:'hub',team:'hub',dnew:'hub',dses:'hub',hub:'hub',lb:'hub',players:'hub',card:'hub',dev:'hub',packs:'hub',bench:'hub',new:'hit',drills:'hit',targets:'hit',guide:'hit',assess:'hit',report:'hit',snew:'str',stest:'str',sreport:'str',sprog:'str',stargets:'str',sguide:'str',pnew:'pit',ptest:'pit',preport:'pit',ptargets:'pit',pguide:'pit',tlog:'pit',tprog:'pit',fnew:'fld',ftest:'fld',freport:'fld',fguide:'fld'};
+const DEPT_OF={station:'hub',approvals:'hub',team:'hub',dnew:'hub',dses:'hub',hub:'hub',lb:'hub',players:'hub',card:'hub',dev:'hub',packs:'hub',bench:'hub',new:'hit',drills:'hit',targets:'hit',guide:'hit',assess:'hit',report:'hit',snew:'str',stest:'str',sreport:'str',sprog:'str',stargets:'str',sguide:'str',pnew:'pit',ptest:'pit',preport:'pit',ptargets:'pit',pguide:'pit',tlog:'pit',tprog:'pit',fnew:'fld',ftest:'fld',freport:'fld',fguide:'fld'};
 function setDept(d){if(d&&d!==S.dept){S.dept=d;try{localStorage.setItem('tieros-dept',d)}catch(e){}}}
 function setTabs(r){setDept(DEPT_OF[r]);if(S.dept==='hub'&&!DEPT_OF[r])setDept('hit');const on={dses:'dnew',card:'players',dev:'players',player:'roster',assess:'new',report:'roster',stest:'snew',sreport:'roster',ptest:'pnew',preport:'roster',ftest:'fnew',freport:'roster'}[r]||r;
  $('#dept').innerHTML=DEPTS.map(([k,l])=>`<button type="button" data-dept="${k}" class="${S.dept===k?'on':''}" aria-pressed="${S.dept===k}">${l}</button>`).join('');
@@ -442,6 +446,7 @@ function renderInner(){
  if(r==='approvals')return app.innerHTML=bn+vApprovals(),bindApprovals();
  if(r==='team')return app.innerHTML=bn+vTeam(),bindTeam();
  if(r==='dnew')return app.innerHTML=bn+vDNew(),bindDNew();
+ if(r==='station')return app.innerHTML=bn+vStation(),bindStation();
  if(r==='dses'&&(S.sess||{})[id])return app.innerHTML=bn+vDSes(id),bindDSes(id);
  if(r==='lb')return app.innerHTML=bn+vLB(id),bindLB();
  if(r==='players')return app.innerHTML=bn+vPlayers(),bindPlayers();
@@ -1631,6 +1636,109 @@ function bindTmPdf(sel,A,kind,after){const inp=$(sel);if(!inp)return;inp.onchang
   await after(A);toast(`Filled ${n} ${kind==='pit'?'pitch type'+(n===1?'':'s'):'number'+(n===1?'':'s')} from the PDF. Check them against the report.`)}
  finally{if(lab&&lab.firstChild)lab.firstChild.textContent=old;if(lab)lab.classList.remove('busy')}}}
 
+/* ---------- Station mode: one test, every player, fast entry ---------- */
+const STATIONS=[
+ {g:'Strength and speed',id:'bw',l:'Body weight',d:'str',f:[['tests.bw','lb']]},
+ {g:'Strength and speed',id:'sprint10',l:'10-yard sprint',d:'str',f:[['tests.sprint10','sec']]},
+ {g:'Strength and speed',id:'broad',l:'Broad jump',d:'str',f:[['tests.broad','in']]},
+ {g:'Strength and speed',id:'cmj',l:'Countermovement jump',d:'str',f:[['tests.cmj','in']]},
+ {g:'Strength and speed',id:'mbRot',l:'Rotational med ball throw',d:'str',f:[['tests.mbRot','mph']]},
+ {g:'Strength and speed',id:'pullups',l:'Pull-ups, max reps',d:'str',f:[['tests.pullups','reps']]},
+ {g:'Strength and speed',id:'tbdl',l:'Trap bar deadlift',d:'str',f:[['tests.tbdlW','lb'],['tests.tbdlR','reps']]},
+ {g:'Strength and speed',id:'bench',l:'Bench press',d:'str',f:[['tests.benchW','lb'],['tests.benchR','reps']]},
+ {g:'Hitting',id:'bs',l:'Blast: bat speed avg and max',d:'hit',f:[['blast.bs','avg mph'],['blast.bsMax','max mph']]},
+ {g:'Hitting',id:'hand',l:'Blast: peak hand speed',d:'hit',f:[['blast.hand','mph']]},
+ {g:'Hitting',id:'ttc',l:'Blast: time to contact',d:'hit',f:[['blast.ttc','sec']]},
+ {g:'Hitting',id:'ev',l:'Exit velo: max and avg',d:'hit',f:[['tm.evMax','max mph'],['tm.evAvg','avg mph']]},
+ {g:'Event measurables',id:'sixty',l:'60-yard dash',d:'evt',f:[['meas.sixty','sec']]},
+ {g:'Event measurables',id:'ifVelo',l:'Infield velo',d:'evt',f:[['meas.ifVelo','mph']]},
+ {g:'Event measurables',id:'ofVelo',l:'Outfield velo',d:'evt',f:[['meas.ofVelo','mph']]},
+ {g:'Event measurables',id:'cVelo',l:'Catcher velo',d:'evt',f:[['meas.cVelo','mph']]},
+ {g:'Event measurables',id:'pop',l:'Pop time',d:'evt',f:[['meas.pop','sec']]}];
+const ST_DEPT={str:{coll:'strength',key:'stests',l:'strength test'},hit:{coll:'assessments',key:'assess',l:'hitting assessment'},evt:{coll:'sessions',key:'sess',l:'data session'}};
+const kindFor=(prev,date)=>!prev?'Baseline':date>=WINTER_TESTS[1]?'Final testing':'Retest';
+function stationDoc(pid,d,date){const D=ST_DEPT[d];return Object.entries(S[D.key]||{}).find(([,A])=>A&&A.pid===pid&&A.date===date&&(d!=='evt'||A.station))||null}
+function newStationDoc(pid,d,date){const p=S.players[pid]||{};
+ if(d==='str'){const prev=stestsOf(pid)[0]?.[1];return {pid,date,kind:kindFor(prev,date),evaluator:prev?.evaluator||'Nathan Waskey',track:trackOf(p),tests:{ht:prev?.tests?.ht??null},screen:{},focus:[],plan:prev?JSON.parse(JSON.stringify(prev.plan||[])):[],retest:nextTest(date),updated:Date.now()}}
+ if(d==='hit'){const prev=assessOf(pid)[0]?.[1];return {pid,date,kind:kindFor(prev,date),evaluator:prev?.evaluator||'',env:'Machine',blast:{},tm:{},screen:{},phases:{},flaws:[],approach:{},focus:[],plan:[],retest:nextTest(date),updated:Date.now()}}
+ return {pid,ses:true,station:true,date,source:'Other',event:'TTLV testing',tm:{},blast:{},mtypes:[],meas:{},notes:'',updated:Date.now()}}
+function stationOk(p,d){return d==='hit'?HSRC.hit.ok(p):true}
+function vStation(){const T=S.stn=S.stn||{st:'sprint10',date:today(),cls:'all',q:'',mode:'num'};
+ const modes=seg2('stmode',[['num','Numbers'],['pdf','Trackman PDFs']],T.mode);
+ if(T.mode==='pdf')return `<div class="row" style="margin-bottom:12px"><h2 class="sp">Station mode</h2>${modes}</div>`+vBatch();
+ const st=STATIONS.find(x=>x.id===T.st)||STATIONS[0],D=ST_DEPT[st.d];
+ const ps=Object.entries(S.players).filter(([,p])=>stationOk(p,st.d)&&inCls(p,T.cls)).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
+ let done=0;const rows=ps.map(([pid,p])=>{const e=stationDoc(pid,st.d,T.date),A=e&&e[1];const vals=st.f.map(([path])=>A?getP(A,path):null);if(vals.some(v=>v!=null&&v!==''))done++;
+  const mk=HMK[st.id]?st.id:st.id==='bs'?'bs':st.id==='ev'?'evMax':st.id==='tbdl'?'tbdl1rm':st.id==='bench'?'bench1rm':null;const ms=mk&&mstats(pid,mk);const prev=ms?ms.ser.filter(x=>x.date<T.date).at(-1):null;
+  return `<div class="strow" data-pid="${esc(pid)}" data-n="${esc((p.name||'').toLowerCase())}"><div><b>${esc(p.name)}</b><small>${esc([gradN(p),p.pos].filter(Boolean).join(' · '))}${prev?` · last ${esc(hval(mk,prev.v))}`:''}</small></div>
+  <div class="stin">${st.f.map(([path,u],i)=>`<label><input type="number" inputmode="decimal" step="any" data-sp="${esc(path)}" value="${vals[i]??''}" aria-label="${esc(p.name+' '+u)}"><em>${esc(u)}</em></label>`).join('')}</div><span class="stok" aria-live="polite">${vals.some(v=>v!=null&&v!=='')?'✓':''}</span></div>`}).join('');
+ const opts=[...new Set(STATIONS.map(x=>x.g))].map(g=>`<optgroup label="${esc(g)}">${STATIONS.filter(x=>x.g===g).map(x=>`<option value="${x.id}" ${x.id===st.id?'selected':''}>${esc(x.l)}</option>`).join('')}</optgroup>`).join('');
+ return `<div class="row" style="margin-bottom:12px"><h2 class="sp">Station mode</h2>${modes}</div>
+ <div class="card"><div class="grid"><label class="f">Station<select id="stSel">${opts}</select></label><label class="f">Test date<input type="date" id="stDate" value="${esc(T.date)}"></label><label class="f">Find a player<input id="stQ" value="${esc(T.q)}" placeholder="Search"></label></div>
+ <div style="margin-top:10px">${clsChips(T.cls,'stcls')}</div>
+ <p class="hint" style="margin:10px 0 0">Type a number and press Enter to jump to the next player. Each number saves into that player's ${esc(D.l)} dated ${esc(T.date)}${st.d==='evt'?'':`, and creates one if he doesn't have one that day`}.</p></div>
+ <div class="card"><div class="row" style="margin-bottom:6px"><h3 class="sp">${esc(st.l)}</h3><span class="status" id="stCount">${done} of ${ps.length} entered</span></div>${rows||'<p class="status">No players in this group.</p>'}</div>`}
+function bindStation(){const T=S.stn;app.querySelectorAll('[data-stmode]').forEach(b=>b.onclick=()=>{T.mode=b.dataset.stmode;render()});if(T.mode==='pdf'){bindBatch();return}
+ $('#stSel').onchange=e=>{T.st=e.target.value;render()};$('#stDate').onchange=e=>{if(e.target.value){T.date=e.target.value;render()}};
+ app.querySelectorAll('[data-stcls]').forEach(b=>b.onclick=()=>{T.cls=b.dataset.stcls;render()});
+ const filt=()=>{const q=T.q.toLowerCase();app.querySelectorAll('.strow').forEach(r=>r.hidden=!r.dataset.n.includes(q))};filt();$('#stQ').oninput=e=>{T.q=e.target.value;filt()};
+ const st=STATIONS.find(x=>x.id===T.st)||STATIONS[0];const timers={};
+ const save=async row=>{const pid=row.dataset.pid,D=ST_DEPT[st.d];let e=stationDoc(pid,st.d,T.date);const inputs=[...row.querySelectorAll('[data-sp]')];
+  const vals=inputs.map(i=>num(i.value));if(!e&&vals.every(v=>v==null))return;let id,A;if(e){[id,A]=e}else{id=uid();A=newStationDoc(pid,st.d,T.date)}
+  inputs.forEach((inp,i)=>{const parts=inp.dataset.sp.split('.');A[parts[0]]=A[parts[0]]||{};A[parts[0]][parts[1]]=vals[i]});A.updated=Date.now();S[D.key][id]=A;HUBC.clear();
+  const ok=await put(D.coll,id,A);const mark=row.querySelector('.stok');mark.textContent=ok?(vals.some(v=>v!=null)?'✓':''):'!';
+  const rows=[...app.querySelectorAll('.strow')];$('#stCount').textContent=`${rows.filter(r=>r.querySelector('.stok').textContent==='✓').length} of ${rows.length} entered`};
+ app.querySelectorAll('.strow').forEach(row=>{const ins=[...row.querySelectorAll('[data-sp]')];ins.forEach((inp,i)=>{
+  inp.addEventListener('input',()=>{clearTimeout(timers[row.dataset.pid]);timers[row.dataset.pid]=setTimeout(()=>save(row),900)});
+  inp.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;ev.preventDefault();clearTimeout(timers[row.dataset.pid]);save(row);
+   if(i<ins.length-1){ins[i+1].focus();ins[i+1].select();return}let nx=row.nextElementSibling;while(nx&&nx.hidden)nx=nx.nextElementSibling;const n=nx&&nx.querySelector('[data-sp]');if(n){n.focus();n.select()}})})})}
+
+/* ---------- Batch Trackman PDFs: a whole night of reports at once ---------- */
+const TMPDF_ANY=`First decide whether this is a Trackman PITCHING report (pitch types, release speed, spin) or a HITTING report (exit velocity, launch angle, batted balls).
+Return JSON only, in this shape: {"playerName":"the player's name exactly as printed, or null","kind":"pitching" or "hitting","date":"YYYY-MM-DD or null","pitching":<pitching object or null>,"hitting":<hitting object or null>}
+The pitching object follows these rules:\n${TMPDF_PIT}
+The hitting object follows these rules:\n${TMPDF_HIT}`;
+const normName=s=>String(s||'').toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+function matchPlayer(name){const n=normName(name);if(!n)return null;const ps=Object.entries(S.players);
+ let hit=ps.find(([,p])=>normName(p.name)===n);if(hit)return hit[0];
+ const parts=n.split(' ');const last=parts.at(-1),first=parts[0];
+ const c=ps.filter(([,p])=>{const q=normName(p.name).split(' ');return q.at(-1)===last&&(q[0]===first||q[0][0]===first[0])});if(c.length===1)return c[0][0];
+ const c2=ps.filter(([,p])=>{const q=normName(p.name);return q.includes(last)&&last.length>3});return c2.length===1?c2[0][0]:null}
+async function readAnyTrackman(file){let sample=null;try{sample=await claude.use('sample')}catch(e){}if(!sample)throw new Error('Claude is not available');
+ const r=await pdfRead(file);let lim={};try{lim=(await sample.limits())||{}}catch(e){}const imgs=lim.images?r.images.slice(0,Math.max(1,Math.min(r.images.length,lim.maxImages||4))):[];
+ if(!imgs.length&&r.text.length<40)throw new Error('No readable text');
+ const prompt=`You read Trackman reports for a baseball program and copy the numbers into a database. ${imgs.length?'The report pages are attached as images. ':''}Text pulled from the PDF is below${imgs.length?'; trust the images if the two disagree':''}.\n\n${TMPDF_ANY}\n\nPDF text:\n${r.text.slice(0,14000)}`;
+ const v=await sample.json(prompt,{images:imgs.length?imgs:undefined,modelTier:'default'});if(!v||typeof v!=='object')throw new Error('Could not read');return v}
+function vBatch(){const B=S.batch=S.batch||{items:[],dest:'ses'};const pl=Object.entries(S.players).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
+ const sum=it=>{const v=it.v;if(!v)return '';if(v.kind==='pitching'){const t=((v.pitching||{}).types||[]);return t.map(x=>`${x.type} ${x.avgVelo??''}${x.maxVelo?'/'+x.maxVelo:''}`).join(', ')}const h=v.hitting||{};return [h.maxEV!=null&&'Max EV '+h.maxEV,h.avgEV!=null&&'Avg EV '+h.avgEV,h.battedBalls!=null&&h.battedBalls+' balls'].filter(Boolean).join(' · ')};
+ const rows=B.items.map((it,i)=>`<div class="aprow"><div><b>${esc(it.file.name)}</b><small>${it.st==='reading'?'Reading…':it.st==='error'?'<span style="color:var(--bad)">'+esc(it.err||'Could not read')+'</span>':it.st==='saved'?'Saved':esc((it.v&&it.v.kind==='pitching'?'Pitching':'Hitting')+(it.v&&it.v.playerName?' · '+it.v.playerName:'')+' · '+sum(it))}</small></div>
+  <div>${it.st==='ready'?`<select data-bpid="${i}" aria-label="Player"><option value="">Pick the player</option>${pl.map(([id,p])=>`<option value="${esc(id)}" ${it.pid===id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><input type="date" data-bdate="${i}" value="${esc(it.date||today())}" style="margin-top:6px">`:''}</div>
+  <div>${it.st==='ready'?`<span class="pill ${it.pid?'green':'amber'}">${it.pid?'Matched':'Pick player'}</span>`:it.st==='saved'?'<span class="pill green">Saved</span>':''}</div></div>`).join('');
+ const ready=B.items.filter(it=>it.st==='ready'&&it.pid).length;
+ return `<div class="card"><p class="hint" style="margin-top:0">Drop in every Trackman PDF from a session. Claude reads each one, finds the player's name, and matches it to the roster. Check the matches and numbers, then save them all at once.</p>
+ <div class="grid"><label class="f">These reports are from<select id="bDest"><option value="ses" ${B.dest==='ses'?'selected':''}>A regular session (saves as data sessions)</option><option value="test" ${B.dest==='test'?'selected':''}>A testing day (saves into each player's assessment)</option></select></label></div>
+ <div class="row" style="margin-top:12px"><label class="btn pri">Choose Trackman PDFs<input type="file" accept="application/pdf,.pdf" id="bFiles" hidden multiple></label>${B.items.length?'<button class="ghost sm" id="bClear">Clear list</button>':''}</div></div>
+ ${B.items.length?`<div class="card">${rows}<div class="row" style="margin-top:12px"><span class="status">${ready} ready to save</span><span class="sp"></span><button class="pri" id="bSave" ${ready?'':'disabled'}>Save ${ready} report${ready===1?'':'s'}</button></div></div>`:''}`}
+async function saveBatchItem(it,dest){const v=it.v,pid=it.pid,date=it.date||today(),pit=v.kind==='pitching',p=S.players[pid]||{};const vv=pit?(v.pitching||{}):(v.hitting||{});
+ let coll,key,id,A,kind=pit?'pit':'hit';
+ if(dest==='test'){coll=pit?'pitching':'assessments';key=pit?'ptests':'assess';const e=Object.entries(S[key]).find(([,x])=>x.pid===pid&&x.date===date);
+  if(e)[id,A]=e;else{id=uid();const prev=(pit?ptestsOf:assessOf)(pid)[0]?.[1];A=pit?{pid,date,kind:kindFor(prev,date),evaluator:prev?.evaluator||'Nolan George',env:'Bullpen',man:{},del:{},raw:[],mtypes:[],calc:{types:[],sum:{}},focus:[],plan:prev?JSON.parse(JSON.stringify(prev.plan||[])):[],retest:nextTest(date),updated:Date.now()}:newStationDoc(pid,'hit',date)}}
+ else{coll='sessions';key='sess';const e=Object.entries(S.sess||{}).find(([,x])=>x.pid===pid&&x.date===date&&x.source==='Trackman session');
+  if(e)[id,A]=e;else{id=uid();A={pid,ses:true,date,source:'Trackman session',event:'',tm:{},blast:{},mtypes:[],meas:{},notes:'',updated:Date.now()}}}
+ const n=pit?applyPitPdf(A,vv):applyHitPdf(A,vv);if(!n)throw new Error('No numbers found');
+ const kept=await keepPdf(it.file);if(kept){if(pit)A.pPdf=kept;else A.tmPdf=kept}
+ A.updated=Date.now();S[key]=S[key]||{};S[key][id]=A;const ok=await put(coll,id,A);if(!ok)throw new Error('Could not save');
+ if(pit&&pitches(p))await syncThrows(coll==='pitching'?'ptest':'dses',id,A).catch(()=>{})}
+function bindBatch(){const B=S.batch;$('#bDest').onchange=e=>{B.dest=e.target.value};const c=$('#bClear');if(c)c.onclick=()=>{B.items=[];render()};
+ $('#bFiles').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;const start=B.items.length;
+  files.forEach(f=>B.items.push({file:f,st:'reading'}));render();
+  for(let i=start;i<B.items.length;i++){const it=B.items[i];try{it.v=await readAnyTrackman(it.file);it.pid=matchPlayer(it.v.playerName);it.date=/^\d{4}-\d{2}-\d{2}$/.test(it.v.date||'')?it.v.date:today();it.st='ready'}catch(err){it.st='error';it.err=err&&err.message==='Claude is not available'?'Claude is not available here':'Could not read this PDF'}
+   if(route().r==='station'&&S.stn&&S.stn.mode==='pdf')render()}};
+ app.querySelectorAll('[data-bpid]').forEach(s=>s.onchange=()=>{B.items[+s.dataset.bpid].pid=s.value;render()});
+ app.querySelectorAll('[data-bdate]').forEach(s=>s.onchange=()=>{B.items[+s.dataset.bdate].date=s.value});
+ const sv=$('#bSave');if(sv)sv.onclick=async()=>{sv.disabled=true;let ok=0,bad=0;for(const it of B.items){if(it.st!=='ready'||!it.pid)continue;sv.textContent=`Saving ${ok+bad+1}…`;try{await saveBatchItem(it,B.dest);it.st='saved';ok++}catch(err){it.st='error';it.err=err.message||'Could not save';bad++}}
+  HUBC.clear();toast(`Saved ${ok} report${ok===1?'':'s'}${bad?`, ${bad} need a look`:''}`);render()}}
+
 /* ---------- Data sessions: outside data (Prep Baseball events, Trackman, Rapsodo, Blast) with no coach notes ---------- */
 const SES_SRC=['Prep Baseball event','Trackman session','Rapsodo session','Blast session','HitTrax session','Other'];
 const EVMEAS=[{k:'sixty',l:'60-yard dash',u:'sec',d:2},{k:'ifVelo',l:'Infield velo',u:'mph'},{k:'ofVelo',l:'Outfield velo',u:'mph'},{k:'cVelo',l:'Catcher velo',u:'mph'},{k:'pop',l:'Pop time',u:'sec',d:2}];
@@ -2129,7 +2237,7 @@ async function boot(){
  let d=null;try{d=await claude.use('db')}catch(e){}
  if(!d){clearTimeout(t);useLocal();return}
  db=d;let got={p:false,a:false};const ready=()=>{if(got.p&&got.a&&S.mode==='loading'){clearTimeout(t);S.mode='db';render()}};
- const live=(fn)=>{if(S.mode!=='db')return;clearTimeout(S.liveT);S.liveT=setTimeout(liveRender,200)};S.canLive=()=>{const {r}=route();if(r==='assess'||r==='stest'||r==='ptest'||r==='ftest'||r==='ptargets'||r==='tlog'||(r==='tprog'&&S.ts&&S.ts.edit)||r==='stargets'||(r==='sprog'&&S.ps&&S.ps.edit)||(r==='drills'&&!$('#dForm')?.hidden)||r==='targets'||(r==='roster'&&!$('#addForm')?.hidden)||r==='report'&&$('#aiSum')?.disabled||r==='bench'||r==='dses'||(r==='team'&&S.team&&S.team.edit)||(r==='packs'&&S.pk&&S.pk.edit)||(r==='card'&&!$('#gForm')?.hidden)||(r==='dev'&&$('#devSum')?.disabled))return false;return true};
+ const live=(fn)=>{if(S.mode!=='db')return;clearTimeout(S.liveT);S.liveT=setTimeout(liveRender,200)};S.canLive=()=>{const {r}=route();if(r==='assess'||r==='stest'||r==='ptest'||r==='ftest'||r==='ptargets'||r==='tlog'||(r==='tprog'&&S.ts&&S.ts.edit)||r==='stargets'||(r==='sprog'&&S.ps&&S.ps.edit)||(r==='drills'&&!$('#dForm')?.hidden)||r==='targets'||(r==='roster'&&!$('#addForm')?.hidden)||r==='report'&&$('#aiSum')?.disabled||r==='bench'||r==='dses'||r==='station'||(r==='team'&&S.team&&S.team.edit)||(r==='packs'&&S.pk&&S.pk.edit)||(r==='card'&&!$('#gForm')?.hidden)||(r==='dev'&&$('#devSum')?.disabled))return false;return true};
  try{
   db.collection('players').onSnapshot(s=>{S.players=keepLocal('players',snapMap(s),S.players);got.p=true;ready();live(render)},e=>{got.p=true;ready();lostSync(e)});
   db.collection('assessments').onSnapshot(s=>{const m=snapMap(s);if(S.pending&&S.assess[S.pending])m[S.pending]=S.assess[S.pending];if(S.editing&&route().r==='assess'&&S.assess[S.editing])m[S.editing]=S.assess[S.editing];S.assess=keepLocal('assessments',m,S.assess);got.a=true;ready();live(render)},e=>{got.a=true;ready();lostSync(e)});

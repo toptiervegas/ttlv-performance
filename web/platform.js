@@ -168,7 +168,7 @@
     const toB64 = (b) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(b); });
     const call = async (input, o, mode) => {
       const images = o && o.images ? await Promise.all(o.images.slice(0, 4).map(async (b) => ({ type: b.type || 'image/jpeg', data: await toB64(b) }))) : [];
-      if (MOCK) return mode === 'json' ? { json: null } : { text: 'Summary written by Claude appears here once the app is live.' };
+      if (MOCK) return mode === 'json' ? { json: typeof window.__mockJson === 'function' ? window.__mockJson(input) : null } : { text: 'Summary written by Claude appears here once the app is live.' };
       const r = await fetch('/api/claude', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (await be.token()) }, body: JSON.stringify({ input, images, mode }) });
       if (r.status === 429) throw { code: 'rate_limited' };
       if (r.status === 401 || r.status === 403) throw { code: 'not_granted' };
