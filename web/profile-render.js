@@ -49,10 +49,12 @@ function gain(k, s) {
   return `${m.dir > 0 ? '+' : '−'}${(+Math.abs(s.p - s.f)).toFixed(m.d)}${unitOf(k) ? ' ' + unitOf(k) : m.u === '%' ? ' pts' : ''} since ${monYr(s.fd)}`;
 }
 const tierPill = (s) => {
-  if (s.np != null) return `<span class="tier t${s.np >= 75 ? 'hi' : s.np >= 40 ? 'mid' : 'lo'}">${esc(tierOf(s.np))} · ${ord(s.np)} pct${s.nl ? ' ' + esc(s.nl) : ''}</span>`;
-  if (s.nm === 'above') return `<span class="tier thi">Above ${esc(s.nl || '')} median</span>`;
+  const by = s.ns ? ` <em>vs. ${esc(s.ns)}</em>` : '';
+  if (s.np != null) return `<span class="tier t${s.np >= 75 ? 'hi' : s.np >= 40 ? 'mid' : 'lo'}">National${s.nl ? ' ' + esc(s.nl) : ''}: ${esc(tierOf(s.np))}, ${ord(s.np)} pct${by}</span>`;
+  if (s.nm === 'above') return `<span class="tier thi">Above national ${esc(s.nl || '')} median${by}</span>`;
   return '';
 };
+const srcLine = (s) => (s.ps ? `<div class="src ${s.pb === 'pbr' ? 'pbr' : ''}">${s.pb === 'pbr' ? '✓ ' : s.pb === 'ttlv' ? '✓ ' : ''}${esc(s.ps)}</div>` : '');
 const youTube = (u) => { const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : null; };
 export const shortL = (l) => l.replace(/\s*\(est\. max\)/, '').replace(/^(.*) \((max|avg)\)$/, (m, a, b) => (b === 'max' ? 'Max ' : 'Avg ') + a.toLowerCase());
 const posLine = (d) => [d.pos, d.pos2].filter(Boolean).join(' / ');
@@ -80,8 +82,8 @@ section{margin-top:18px}section>h2{font-size:28px;margin:0 0 10px;text-transform
 .met{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .met small{color:var(--mute);font-weight:500}.met .v{font-family:"Barlow Condensed";font-size:40px;line-height:1}.met .v i{font-style:normal;font-size:18px;color:var(--mute);margin-left:4px}
 .met .d{font-size:13px;color:var(--mute)}.met .g{font-size:13px;color:#11744a;font-weight:600}
-.tier{align-self:flex-start;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin-top:4px;background:#eef1f6;color:#334}
-.tier.thi{background:#dff3e8;color:#11744a}.tier.tlo{background:#fbeee0;color:#9a5b00}
+.tier{align-self:flex-start;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600;margin-top:4px;background:#eef1f6;color:#334}
+.tier.thi{background:#dff3e8;color:#11744a}.tier em{font-style:normal;font-weight:500;opacity:.8}.src{font-size:13px;color:var(--skyink);font-weight:600}.src.pbr{color:#0f2142}.tier.tlo{background:#fbeee0;color:#9a5b00}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}.vid{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .vid iframe{width:100%;aspect-ratio:16/9;border:0;display:block}.vid .cap{padding:8px 12px;font-weight:600}
@@ -124,7 +126,7 @@ export function renderProfile(p, opts = {}) {
   const facts = [['Class', p.grad], ['Position', posLine(d)], ['B/T', d.bats && d.throws ? d.bats + '/' + d.throws : ''], ['Height', d.ht], ['Weight', d.wt ? String(d.wt).replace(/\s*lbs?$/i, '') + ' lb' : ''], ['GPA', d.gpa]].filter(([, v]) => v);
   const groups = metricRows(d, p.stats || {});
   const mets = groups.map((G) => `<div class="grp">${esc(G.g)}</div><div class="mets">${G.rows.map(({ k, m, s }) => `<div class="met"><small>${esc(m.l)}</small>
-    <div class="v">${esc(fmtVal(k, s.p))}${unitOf(k) ? `<i>${esc(unitOf(k))}</i>` : ''}</div><div class="d">${m.dir ? 'Best' : 'Latest'}${s.pd ? ', ' + esc(monYr(s.pd)) : ''}${s.n > 1 ? ` · ${s.n} sessions` : ''}</div>
+    <div class="v">${esc(fmtVal(k, s.p))}${unitOf(k) ? `<i>${esc(unitOf(k))}</i>` : ''}</div><div class="d">${m.dir ? 'Best' : 'Latest'}${s.pd ? ', ' + esc(monYr(s.pd)) : ''}${s.n > 1 ? ` · ${s.n} sessions` : ''}</div>${srcLine(s)}
     ${gain(k, s) ? `<div class="g">${esc(gain(k, s))}</div>` : ''}${tierPill(s)}</div>`).join('')}</div>`).join('');
   const vids = (d.videos || []).map((v) => ({ t: String(v.t || '').slice(0, 80), u: safeUrl(v.u) })).filter((v) => v.u);
   const vidHtml = vids.map((v) => { const y = youTube(v.u);
@@ -140,8 +142,8 @@ export function renderProfile(p, opts = {}) {
    <div class="meta">${[posLine(d) && `<b>${esc(posLine(d))}</b>`, p.grad && `Class of ${esc(p.grad)}`, d.school && esc(d.school), d.city && esc(d.city), d.team && esc(d.team)].filter(Boolean).map((s) => `<span>${s}</span>`).join('')}</div>
    ${d.commit ? `<span class="commit">Committed to ${esc(d.commit)}</span>` : ''}
    <div class="facts">${facts.map(([l, v]) => `<div class="fact"><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>
-   ${groups.length ? '<span class="ver">✓ Numbers verified by TTLV staff</span>' : ''}</div></div>
-  ${groups.length ? `<section><h2>Measurables</h2>${mets}<p class="note">Tested by Top Tier Las Vegas staff and approved by a department coordinator. Tiers compare his best number with published national benchmarks for his age group.</p></section>` : ''}
+   ${groups.length ? '<span class="ver">✓ Verified numbers, with the source on each</span>' : ''}</div></div>
+  ${groups.length ? `<section><h2>Measurables</h2>${mets}<p class="note">Each number shows where it came from: a Prep Baseball event, or TTLV in-house testing with the device used (Trackman, Rapsodo, Blast Motion). In-house numbers are approved by a TTLV department coordinator. Percentiles are national: they compare his best number with published benchmarks for his age group (Perfect Game, Blast Motion, Rapsodo). In-house TTLV rankings are never shown here.</p></section>` : ''}
   ${vids.length ? `<section><h2>Video</h2><div class="vids">${vidHtml}</div></section>` : ''}
   <section class="two">${about ? `<div><h2>About</h2>${about}</div>` : ''}
    <div><h2>Recruiting contact</h2><div class="card contact"><b>${esc(c.name)}</b><p class="note">${esc(c.role || 'Top Tier Las Vegas')}</p>

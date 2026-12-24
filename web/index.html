@@ -1759,9 +1759,21 @@ let pubT=null,pubLoaded=false;const pubLast={};
 const stableStr=v=>v&&typeof v==='object'?Array.isArray(v)?'['+v.map(stableStr).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stableStr(v[k])).join(',')+'}':JSON.stringify(v);
 const isApproved=A=>!A||!A.__m||!A.__m.st||A.__m.st==='approved';
 function statsFor(pid){const p=S.players[pid];const out={};HM.forEach(m=>{const src=HSRC[m.src];if(!src.ok(p))return;
- const ser=src.of(pid).filter(([,A])=>isApproved(A)).slice().reverse().map(([,A])=>({d:A.date||'',v:src.v(A,m.k)})).filter(x=>x.v!=null&&isFinite(x.v));if(!ser.length)return;
+ const ser=src.of(pid).filter(([,A])=>isApproved(A)).slice().reverse().map(([,A])=>({d:A.date||'',v:src.v(A,m.k),A})).filter(x=>x.v!=null&&isFinite(x.v));if(!ser.length)return;
  const lt=ser[ser.length-1],f=ser[0];let pk=lt;if(m.dir)ser.forEach(x=>{if(m.dir*x.v>m.dir*pk.v)pk=x});const r3=v=>+(+v).toFixed(3);
- const o={v:r3(lt.v),d:lt.d,p:r3(pk.v),pd:pk.d,f:r3(f.v),fd:f.d,n:ser.length};if(m.dir){const nt=natl(pid,m.k,pk.v);if(nt.pct!=null){o.np=nt.pct;o.nl=nt.lvl}else if(nt.lvl&&nt.cls==='green'){o.nm='above';o.nl=nt.lvl}}out[m.k]=o});return out}
+ const o={v:r3(lt.v),d:lt.d,p:r3(pk.v),pd:pk.d,f:r3(f.v),fd:f.d,n:ser.length};const si=srcInfo(pk.A,m);o.pb=si.by;o.ps=si.label;
+ if(m.dir){const nt=natl(pid,m.k,pk.v);if(nt.pct!=null){o.np=nt.pct;o.nl=nt.lvl;o.ns=benchShort(m.k)}else if(nt.lvl&&nt.cls==='green'){o.nm='above';o.nl=nt.lvl;o.ns=benchShort(m.k)}}out[m.k]=o});return out}
+/* Where a number came from, for recruiting profiles: a Prep Baseball event or TTLV in-house testing, and the device. */
+const BLASTK=new Set(['bs','bsMax','hand','rotAcc','power','ttc','aa','ope','conn']),TMK=new Set(['evMax','evAvg','ev90','hh','ss','laAvg','laSd']);
+const SES_DEV={'Trackman session':'Trackman','Rapsodo session':'Rapsodo','Blast session':'Blast Motion','HitTrax session':'HitTrax'};
+function srcInfo(A,m){A=A||{};const k=m.k,s=A.source||'';let by='ttlv',dev='',ev='';
+ if(A.ses){if(/Prep/i.test(s)){by='pbr';ev=niceName(A.event||'')}else if(s==='Other'&&!/ttlv/i.test(A.event||'')){by='other';ev=niceName(A.event||'')}dev=SES_DEV[s]||''}
+ if(BLASTK.has(k))dev='Blast Motion';
+ else if(TMK.has(k)){if(A.tmSrc&&A.tmSrc!=='Other')dev=A.tmSrc;else if(!A.ses&&!A.tmSrc)dev='Trackman'}
+ else if(m.src==='pit'){if(A.src&&A.src!=='Other')dev=A.src;else if(!A.ses&&!A.src)dev='Trackman'}
+ const who=by==='pbr'?'Prep Baseball'+(ev?' ('+ev+')':''):by==='other'?(ev||'Outside session'):m.src==='thr'?'TTLV throwing log':'TTLV in-house testing';
+ return {by,label:who+(dev?', '+dev:'')}}
+const benchShort=k=>{const t=(benchOf(k)||{}).src||'';return /Perfect Game/i.test(t)?'Perfect Game':/Blast/i.test(t)?'Blast Motion':/Rapsodo/i.test(t)?'Rapsodo':/FitBack|youth fitness/i.test(t)?'national youth fitness norms':'published benchmark'}
 function schedulePublish(){if(!window.TT||!TT.isStaff()||S.mode!=='db')return;clearTimeout(pubT);pubT=setTimeout(publishStats,4000)}
 async function publishStats(){try{const be=TT.be;
  if(!pubLoaded){(await be.listStats()).forEach(r=>{pubLast[r.pid]=stableStr({name:r.name,grad:r.grad,stats:r.stats})});pubLoaded=true}
@@ -2462,7 +2474,7 @@ function vRecP(pid){if(!S.profAt){loadProfiles();return '<p class="status">Loadi
  const have=HM.filter(m=>stats[m.k]&&!/^fld/.test(m.k)&&m.k!=='bw'&&m.k!=='tbdlRel'&&m.k!=='benchRel'&&m.k!=='laSd'&&m.k!=='conn');
  const grp=[...new Set(have.map(m=>m.g))];
  const mets=have.length?grp.map(g=>`<div class="mgrp"><small>${esc(g)}</small>${have.filter(m=>m.g===g).map(m=>{const s=stats[m.k],on=(d.metrics||[]).includes(m.k);
-   return `<label class="mchk"><input type="checkbox" data-mk="${m.k}" ${on?'checked':''}><span>${esc(m.l)}</span><b>${esc(hval(m.k,s.p))}</b><small>${esc(s.pd||'')}${s.np!=null?' · '+esc(tierOf(s.np))+' '+ord(s.np):''}</small></label>`}).join('')}</div>`).join('')
+   return `<label class="mchk"><input type="checkbox" data-mk="${m.k}" ${on?'checked':''}><span>${esc(m.l)}</span><b>${esc(hval(m.k,s.p))}</b><small>${esc(s.pd||'')} · ${esc(s.ps||'')}${s.np!=null?' · National '+esc(s.nl||'')+': '+esc(tierOf(s.np))+', '+ord(s.np):''}</small></label>`}).join('')}</div>`).join('')
   :'<p class="status">No approved numbers yet. They show up here once tests are approved.</p>';
  const vids=(d.videos||[]).map((v,i)=>`<div class="row vrow"><input class="nc" data-vt="${i}" value="${esc(v.t||'')}" placeholder="Title, e.g. Summer 2026 BP" style="flex:1;min-width:160px"><input class="nc" data-vu="${i}" value="${esc(v.u||'')}" placeholder="https://youtube.com/…" style="flex:2;min-width:220px"><button class="ghost sm" data-vdel="${i}" aria-label="Remove video">Remove</button></div>`).join('');
  const c=d.contact||{};const cons=r&&r.consent_at?`<span class="pill green">Approved</span> <span class="status">${r.consent_role==='admin'?'Recorded by '+esc(mName(r.consent_by))+': "'+esc(r.consent_note||'')+'"':'By parent '+esc(mName(r.consent_by))} on ${esc(String(r.consent_at).slice(0,10))}</span>`:'<span class="pill amber">Not approved yet</span> <span class="status">A parent approves it in their portal (Recruiting tab).</span>';
@@ -2489,7 +2501,7 @@ function vRecP(pid){if(!S.profAt){loadProfiles();return '<p class="status">Loadi
  <div class="card"><h3>About</h3><label class="f" style="margin-top:10px">Short bio<textarea data-rf="bio" rows="4" maxlength="1200" placeholder="Two or three sentences a college coach should know: his game, work habits, what he's improving.">${esc(d.bio||'')}</textarea></label>
   <label class="f" style="margin-top:10px">Highlights, one per line<textarea data-rf="highlights" rows="4" placeholder="2026 PBR Nevada All-State&#10;Hit .412 for TTLV 17U Americans">${esc(d.highlights||'')}</textarea></label></div>
  <div class="card"><h3>Video</h3><p class="hint">YouTube links play right on the page. Hudl, X and other links show as buttons.</p>${vids}<button class="ghost" id="vAdd" style="margin-top:8px">Add video</button></div>
- <div class="card"><h3>Numbers to show</h3><p class="hint">Only approved numbers. The profile shows his best number, its date, how much he's gained and the national tier for his age group. Numbers stay current as new tests are approved.</p>${mets}</div>
+ <div class="card"><h3>Numbers to show</h3><p class="hint">Only approved numbers. The profile shows his best number, its date, where it came from (Prep Baseball or TTLV in-house, and the device), how much he's gained and a national percentile for his age group. Numbers stay current as new tests are approved.</p>${mets}</div>
  <div class="card"><h3>Recruiting contact</h3><p class="hint">College coaches contact TTLV, never the family directly. Blank uses Patrick's contact.</p><div class="grid">
   <label class="f">Name<input class="nc" data-rc="name" value="${esc(c.name||'')}" placeholder="Patrick Flowers"></label><label class="f">Email<input class="nc" data-rc="email" value="${esc(c.email||'')}" placeholder="flowers@toptierwins.com"></label>
   <label class="f">Phone<input class="nc" data-rc="phone" value="${esc(c.phone||'')}" placeholder="(630) 390-8241"></label></div></div>
