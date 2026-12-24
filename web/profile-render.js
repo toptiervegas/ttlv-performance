@@ -21,7 +21,7 @@ export const METRICS = [
 ].map(([k, l, u, d, dir, g]) => ({ k, l, u, d, dir, g }));
 export const MK = Object.fromEntries(METRICS.map((m) => [m.k, m]));
 export const GROUPS = ['Hitting', 'Pitching', 'Speed and defense', 'Strength and power'];
-export const CONTACT = { name: 'Patrick Flowers', role: 'Director of Operations and Player Development', email: 'flowers@toptierwins.com', phone: '(630) 390-8241' };
+export const CONTACT = { name: 'Patrick Flowers', role: 'Director of Baseball Operations and Player Development', email: 'flowers@toptierwins.com', phone: '(630) 390-8241' };
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = (u) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; } };
